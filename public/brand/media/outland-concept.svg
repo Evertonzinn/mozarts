@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<title>OUTLAND — composição conceitual de fantasia medieval</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101f24"/><stop offset=".52" stop-color="#65462f"/><stop offset="1" stop-color="#d69a5b"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#ffe5ae"/><stop offset=".3" stop-color="#e9a45f" stop-opacity=".65"/><stop offset="1" stop-color="#cb7338" stop-opacity="0"/></radialGradient>
+<linearGradient id="ground" x2=".3" y2="1"><stop stop-color="#253329"/><stop offset="1" stop-color="#070e0c"/></linearGradient>
+<linearGradient id="stone" x2="1" y2=".7"><stop stop-color="#8a7863"/><stop offset=".45" stop-color="#394239"/><stop offset="1" stop-color="#18251f"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0c8"/><stop offset=".55" stop-color="#dfb678"/><stop offset="1" stop-color="#957042"/></linearGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#08110e" stop-opacity="0"/><stop offset="1" stop-color="#06100e"/></linearGradient>
+<pattern id="brick" width="36" height="20" patternUnits="userSpaceOnUse"><path d="M0 0h36M0 10h36M18 0v10M0 10v10" stroke="#c3b49b" stroke-opacity=".12" fill="none"/></pattern>
+<g id="pine"><path d="M0 0 -28 58 -14 56 -39 100 -18 96 -46 137 -5 130 -5 156 5 156 5 130 46 137 18 96 39 100 14 56 28 58Z" fill="#101d17"/></g>
+</defs>
+<rect width="1200" height="760" fill="url(#sky)"/>
+<circle cx="870" cy="240" r="270" fill="url(#sun)"/>
+<path d="M0 340 150 146 250 262 348 95 490 305 570 190 700 355 790 176 910 315 1050 120 1200 290V760H0Z" fill="#3c4a45"/>
+<path d="M0 390 140 260 235 365 370 220 530 410 680 271 830 385 1000 235 1200 400V760H0Z" fill="#566056"/>
+<path d="M0 420Q240 345 425 440T820 410T1200 390V760H0Z" fill="#b6a18b" opacity=".26"/>
+<path d="M0 475 170 394 320 460 470 385 640 445 860 355 1200 455V760H0Z" fill="#24352e"/>
+<path d="M0 580Q190 438 380 510L600 460 850 491 1200 430V760H0Z" fill="url(#ground)"/>
+<g transform="translate(690 180)">
+<path d="M-50 291 25 268 90 283 195 267 260 291 315 350H-100Z" fill="#1a2820"/>
+<path d="M0 275V115h18v-15h15v15h18v-15h15v15h18v160H0ZM178 275V75h17V60h17v15h17V60h17v15h18v200Z" fill="url(#stone)" stroke="#18241e" stroke-width="3"/>
+<path d="M75 275V161h20v-15h18v15h18v-15h18v15h18v-15h20v129Z" fill="url(#stone)"/>
+<path d="M92 160V18l38-47 38 47v142Z" fill="url(#stone)"/><path d="M79 22 130-45 181 22Z" fill="#202923"/>
+<path d="M0 115h84v160H0ZM178 75h86v200h-86ZM92 22h76v130H92Z" fill="url(#brick)"/>
+<path d="M112 275v-55q18-30 36 0v55Z" fill="#101914"/>
+<path d="M39 148v35m2 28v25m178-124v35m0 35v30m-89-160v37" stroke="#e7b06b" stroke-width="5" opacity=".6"/>
+<path d="M130-45v-35h60l-16 12 16 12h-60" stroke="#e2b378" stroke-width="2" fill="#8c4830"/>
+</g>
+<g><use href="#pine" transform="translate(80 305) scale(2.1)"/><use href="#pine" transform="translate(200 390) scale(1.4)"/><use href="#pine" transform="translate(1050 355) scale(1.8)"/><use href="#pine" transform="translate(1175 250) scale(2.5)"/><use href="#pine" transform="translate(25 380) scale(1.5)"/></g>
+<path d="M650 510Q480 610 530 760H745Q640 650 710 507Z" fill="#96765a" opacity=".32"/>
+<rect y="350" width="1200" height="410" fill="url(#fade)"/>
+<path d="M100 478H1100" stroke="#deb67a" stroke-opacity=".28"/>
+<text x="600" y="459" text-anchor="middle" font-family="Georgia,serif" font-size="26" letter-spacing="8" fill="#f0ca91">UM MUNDO A EXPLORAR</text>
+<text x="600" y="588" text-anchor="middle" font-family="Georgia,serif" font-size="123" font-weight="bold" letter-spacing="5" fill="url(#gold)">OUTLAND</text>
+<text x="600" y="638" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" letter-spacing="7" fill="#e2c8a0">SOBREVIVÊNCIA MEDIEVAL</text>
+<rect x="16" y="16" width="1168" height="728" rx="14" fill="none" stroke="#e3bd82" stroke-opacity=".35"/>
+</svg>

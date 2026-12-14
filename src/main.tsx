@@ -5,6 +5,7 @@ import './premium.css';
 import './styles/service-experience.css';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { BrandIntro } from './components/BrandIntro';
+import { ContextCursor } from './components/ContextCursor';
 import { usePremiumMedia, PremiumImage } from './brand/media';
 
 const services = [
@@ -102,6 +103,7 @@ function App(){
  return <>
  <a className="skip" href="#conteudo">Pular para conteúdo</a>
  <BrandIntro/>
+ <ContextCursor/>
  <header className="header wrap"><Brand premium={premium}/><button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button><nav id="nav" className={open?'open':''}>{nav.map(([name,url])=><a key={url} href={url} onClick={()=>setOpen(false)}>{name}</a>)}</nav><a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a></header>
  <main id="conteudo">
  <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art living-hero" aria-hidden="true">

@@ -1,0 +1,15 @@
+/* M09 — contextual decorative cursor. The OS cursor stays visible everywhere. */
+.context-cursor{position:fixed;top:0;left:0;width:0;height:0;z-index:90;pointer-events:none;opacity:0;visibility:hidden;--cc-size:26px;--cc-color:#d8b475;--cc-fill:transparent;--cc-scale:1}
+.context-cursor *{pointer-events:none}
+.context-cursor[data-visible="true"]{visibility:visible;opacity:1}
+.context-cursor-ring,.context-cursor-ticks{position:absolute;left:0;top:0;width:var(--cc-size);height:var(--cc-size);border-radius:50%;transform:translate(-50%,-50%) scale(var(--cc-scale));transition:width .18s ease,height .18s ease,transform .18s ease,border-color .18s ease,background .18s ease}
+.context-cursor-ring{border:1px solid var(--cc-color);background:var(--cc-fill);box-shadow:0 0 10px #c5a46d15}
+.context-cursor-ticks{opacity:0;border:1px solid transparent;border-top-color:var(--cc-color);border-bottom-color:var(--cc-color);width:calc(var(--cc-size) + 8px);height:calc(var(--cc-size) + 8px);transition:opacity .18s ease,transform .18s ease}
+.context-cursor[data-mode="link"]{--cc-size:34px;--cc-color:#f1cf90}
+.context-cursor[data-mode="action"]{--cc-size:42px;--cc-color:#ffe1a3;--cc-fill:#d6a5500b}
+.context-cursor[data-mode="service"]{--cc-size:38px;--cc-color:#e2bd7d;--cc-fill:#d6a55008}
+.context-cursor[data-mode="project"]{--cc-size:46px;--cc-color:#f4d29a}
+.context-cursor[data-mode="project-control"]{--cc-size:36px;--cc-color:#f4d29a}
+.context-cursor[data-mode="project"] .context-cursor-ticks,.context-cursor[data-mode="action"] .context-cursor-ticks{opacity:.85;transform:translate(-50%,-50%) rotate(35deg) scale(var(--cc-scale))}
+.context-cursor[data-pressed="true"]{--cc-scale:.75}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){.context-cursor{display:none!important}}

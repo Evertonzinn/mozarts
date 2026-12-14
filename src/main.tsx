@@ -5,7 +5,8 @@ import './premium.css';
 import './styles/service-experience.css';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { BrandIntro } from './components/BrandIntro';
-import { ContextCursor } from './components/ContextCursor';
+import { useScrollStory } from './components/useScrollStory';
+import './styles/scroll-story.css';
 import { usePremiumMedia, PremiumImage } from './brand/media';
 
 const services = [
@@ -42,9 +43,9 @@ function Icon({name}:{name:string}){return <svg aria-hidden="true" viewBox="0 0 
 function Brand({premium=false}:{premium?:boolean}){return <a className="brand" href="#inicio" aria-label="MozArt — início">{premium?<PremiumImage name="wordmark.webp" className="official-wordmark" alt="MozArt" width={193} height={57} fallback={<><img src="/brand/emblem.svg" alt="" width="48" height="48"/><span>MozArt</span></>}/>:<><img src="/brand/emblem.svg" alt="" width="48" height="48"/><span>MozArt</span></>}</a>}
 function App(){
  const premium=usePremiumMedia();
+ const {active,progressRef}=useScrollStory();
  const [open,setOpen]=useState(false);
  const [service,setService]=useState(services[0].value);
- useEffect(()=>{const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});els.forEach(el=>{el.classList.add('observe');io.observe(el)});return()=>io.disconnect()},[]);
  useEffect(()=>{const f=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);
  useEffect(()=>{
   const hero=document.querySelector<HTMLElement>('.hero');
@@ -103,8 +104,7 @@ function App(){
  return <>
  <a className="skip" href="#conteudo">Pular para conteúdo</a>
  <BrandIntro/>
- <ContextCursor/>
- <header className="header wrap"><Brand premium={premium}/><button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button><nav id="nav" className={open?'open':''}>{nav.map(([name,url])=><a key={url} href={url} onClick={()=>setOpen(false)}>{name}</a>)}</nav><a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a></header>
+ <header className="header wrap"><span className="story-progress" ref={progressRef} aria-hidden="true"/><Brand premium={premium}/><button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button><nav id="nav" className={open?'open':''}>{nav.map(([name,url])=><a key={url} href={url} aria-current={active===url?'location':undefined} onClick={()=>setOpen(false)}>{name}</a>)}</nav><a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a></header>
  <main id="conteudo">
  <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art living-hero" aria-hidden="true">
    <div className="silk s1"/><div className="silk s2"/><div className="silk s3"/>
@@ -150,8 +150,29 @@ function App(){
   </div>
  </section>
  <PortfolioShowcase/>
- <section className="section process"><div className="wrap process-grid reveal"><div><p className="eyebrow">Nosso processo</p><h2>Da ideia<br/>ao resultado</h2></div>{process.map(s=><article key={s.title}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p></article>)}</div></section>
- <section id="sobre" className="about"><div className="wrap about-grid"><div className="studio" aria-hidden="true"><div className="desk"/><div className="laptop"><div className="screen"><img src="/brand/emblem.svg" alt=""/></div><div className="keyboard"/></div><div className="mug">M</div>{premium&&<PremiumImage name="studio.webp" className="studio-premium" alt="" width={497} height={182} loading="lazy"/>}</div><div className="about-copy reveal"><p className="eyebrow">Sobre a MozArt</p><h2>Mais que uma agência,<br/>uma parceira estratégica.</h2><p>Unimos criatividade, tecnologia e estratégia para construir marcas fortes, criar experiências digitais marcantes e buscar resultados consistentes para nossos clientes.</p></div><div className="checks reveal">{['Atendimento próximo e consultivo','Soluções personalizadas','Foco em resultados reais'].map(s=><p key={s}><Icon name="check"/>{s}</p>)}</div></div></section>
+ <section className="section story-process" id="processo" aria-labelledby="story-process-title">
+  <div className="wrap">
+   <div className="story-heading reveal"><div><p className="eyebrow">Nosso processo / 01—04</p><h2 id="story-process-title">Da ideia <em>ao resultado.</em></h2></div><p>Um processo que conecta descoberta, estratégia e criação aos objetivos da sua marca.</p></div>
+   <ol className="story-timeline reveal">{process.map((s,i)=><li key={s.title} className="story-step" style={{'--story-step':i} as React.CSSProperties}>
+    <div className="story-step-top"><span className="story-step-icon"><Icon name={s.icon}/></span><span className="story-step-number">0{i+1}</span></div>
+    <h3>{s.title}</h3><p>{s.text}</p>
+   </li>)}</ol>
+  </div>
+ </section>
+ <section id="sobre" className="about story-about" aria-labelledby="story-about-title">
+  <div className="wrap story-about-grid">
+   <figure className="story-studio reveal">
+    <div className="studio" aria-hidden="true"><div className="desk"/><div className="laptop"><div className="screen"><img src="/brand/emblem.svg" alt=""/></div><div className="keyboard"/></div><div className="mug">M</div>{premium&&<PremiumImage name="studio.webp" className="studio-premium" alt="" width={497} height={182} loading="lazy"/>}</div>
+    <figcaption><span>MOZART / UNIVERSO CRIATIVO</span><span>Design · Estratégia</span></figcaption>
+   </figure>
+   <div className="story-about-copy reveal">
+    <p className="eyebrow">Sobre a MozArt</p><h2 id="story-about-title">Mais que uma agência, <em>uma parceira estratégica.</em></h2>
+    <p>Unimos criatividade, tecnologia e estratégia para construir marcas fortes, criar experiências digitais marcantes e buscar resultados consistentes para nossos clientes.</p>
+    <ul className="story-values">{['Atendimento próximo e consultivo','Soluções personalizadas','Foco em resultados reais'].map(s=><li key={s}><Icon name="check"/>{s}</li>)}</ul>
+    <a className="btn outline story-about-cta" href="#contato">Vamos conversar <Icon name="arrow"/></a>
+   </div>
+  </div>
+ </section>
  <section id="contato" className="contact section"><div className="wrap"><div className="contact-banner"><h2>Vamos construir<br/>algo extraordinário juntos?</h2><p>Fale com a nossa equipe e descubra como a MozArt pode impulsionar o seu negócio.</p><a href="#formulario" className="btn gold">Solicitar orçamento <Icon name="arrow"/></a></div><form id="formulario" className="contact-form" name="orcamento" method="POST" action="/obrigado.html" onSubmit={e=>{if(import.meta.env.DEV){e.preventDefault();window.alert("Ambiente de desenvolvimento: o formulário não envia dados. Valide o recebimento no Netlify antes do lançamento.");}}}><input type="hidden" name="form-name" value="orcamento"/><p hidden><label>Não preencha<input name="bot-field"/></label></p><div className="form-heading"><p className="eyebrow">Vamos conversar</p><h2>Conte sobre seu projeto.</h2></div><label>Nome<input name="nome" autoComplete="name" required maxLength={120}/></label><label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254}/></label><label>Empresa<input name="empresa" autoComplete="organization" maxLength={120}/></label><label>Serviço<select name="servico" value={service} onChange={e=>setService(e.target.value)}>{services.map(s=><option key={s.value}>{s.value}</option>)}</select></label><label className="full">Descreva seu projeto<textarea name="mensagem" required maxLength={3000} rows={4}/></label><label className="full consent"><input type="checkbox" name="consentimento" value="sim" required/> Autorizo o uso dos dados informados para responder a esta solicitação comercial. Não inclua informações sensíveis.</label><button className="btn gold" type="submit">Enviar solicitação <Icon name="arrow"/></button></form></div></section>
  </main>
  <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div></footer>

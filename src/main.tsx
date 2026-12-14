@@ -4,6 +4,7 @@ import './styles.css';
 import './premium.css';
 import './styles/service-experience.css';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
+import { BrandIntro } from './components/BrandIntro';
 import { usePremiumMedia, PremiumImage } from './brand/media';
 
 const services = [
@@ -40,10 +41,8 @@ function Icon({name}:{name:string}){return <svg aria-hidden="true" viewBox="0 0 
 function Brand({premium=false}:{premium?:boolean}){return <a className="brand" href="#inicio" aria-label="MozArt — início">{premium?<PremiumImage name="wordmark.webp" className="official-wordmark" alt="MozArt" width={193} height={57} fallback={<><img src="/brand/emblem.svg" alt="" width="48" height="48"/><span>MozArt</span></>}/>:<><img src="/brand/emblem.svg" alt="" width="48" height="48"/><span>MozArt</span></>}</a>}
 function App(){
  const premium=usePremiumMedia();
- const [loading,setLoading]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [open,setOpen]=useState(false);
  const [service,setService]=useState(services[0].value);
- useEffect(()=>{const t=window.setTimeout(()=>setLoading(false),650);return()=>window.clearTimeout(t)},[]);
  useEffect(()=>{const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});els.forEach(el=>{el.classList.add('observe');io.observe(el)});return()=>io.disconnect()},[]);
  useEffect(()=>{const f=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);
  useEffect(()=>{
@@ -102,7 +101,7 @@ function App(){
  },[]);
  return <>
  <a className="skip" href="#conteudo">Pular para conteúdo</a>
- {loading&&<div className="preloader" aria-hidden="true">{premium?<PremiumImage name="emblem.webp" alt="" width={96} height={96} fallback={<img src="/brand/emblem.svg" alt=""/>}/>:<img src="/brand/emblem.svg" alt=""/>}<span>MozArt</span><i/></div>}
+ <BrandIntro/>
  <header className="header wrap"><Brand premium={premium}/><button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button><nav id="nav" className={open?'open':''}>{nav.map(([name,url])=><a key={url} href={url} onClick={()=>setOpen(false)}>{name}</a>)}</nav><a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a></header>
  <main id="conteudo">
  <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art living-hero" aria-hidden="true">

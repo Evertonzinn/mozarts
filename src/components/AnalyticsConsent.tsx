@@ -14,7 +14,10 @@ function readChoice():Choice|null{
 function startAnalytics(){
  if(!enabled)return;
  analyticsWindow[`ga-disable-${ID}`]=false;
- if(document.getElementById('mozart-ga4'))return;
+ if(document.getElementById('mozart-ga4')){
+  analyticsWindow.gtag?.('consent','update',{...denied,analytics_storage:'granted'});
+  return;
+ }
  analyticsWindow.dataLayer=analyticsWindow.dataLayer||[];
  analyticsWindow.gtag=function(){analyticsWindow.dataLayer?.push(arguments)};
  const gtag=analyticsWindow.gtag;

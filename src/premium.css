@@ -12,3 +12,60 @@
 .hero-copy h1 em{background:linear-gradient(90deg,#ffe4ab,#d6a24d 65%,#b77e36);background-clip:text;color:transparent}
 @media(max-width:720px){.brand .official-wordmark{width:155px;max-height:48px}.hero-art:has(.hero-premium){inset:auto;height:auto;aspect-ratio:1.85}.hero-premium{mask-image:none}.project .project-premium{object-fit:cover}}
 @media(prefers-reduced-motion:reduce){.project{transform:none}.project:hover{transform:none}}
+
+
+/* M03 — continuous masthead and cinematic hero entrance.
+   The header remains in document flow; the hero backdrop extends behind it. */
+#root {
+  --masthead-height: 88px;
+}
+.header {
+  height: var(--masthead-height);
+  background: transparent;
+}
+#conteudo {
+  margin-top: calc(-1 * var(--masthead-height));
+}
+.hero {
+  padding-top: var(--masthead-height);
+}
+.hero-art:has(.hero-premium) {
+  top: calc(-1 * var(--masthead-height));
+}
+.hero-art:has(.hero-premium)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, #041711ed 0%, #041711a8 9%, transparent 32%);
+}
+.hero-premium {
+  animation: mozart-hero-entrance 1.4s cubic-bezier(.2,.75,.2,1) .3s both;
+}
+@keyframes mozart-hero-entrance {
+  from {
+    opacity: 0;
+    transform: translate3d(56px, 0, 0) scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+/* The lightweight SVG fallback keeps its original motion. */
+@media (max-width: 720px) {
+  #root { --masthead-height: 70px; }
+  .hero-art:has(.hero-premium) { top: auto; }
+  .hero-art:has(.hero-premium)::after {
+    background: linear-gradient(180deg, #051b13 0%, transparent 24%);
+  }
+  .hero-premium { animation-duration: 1s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-premium {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}

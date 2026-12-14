@@ -5,6 +5,7 @@ import './premium.css';
 import './styles/service-experience.css';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { BrandIntro } from './components/BrandIntro';
+import { AnalyticsConsent } from './components/AnalyticsConsent';
 import { ContactExperience } from './components/ContactExperience';
 import { useScrollStory } from './components/useScrollStory';
 import './styles/scroll-story.css';
@@ -217,7 +218,7 @@ function App(){
  </section>
  <ContactExperience services={services} service={service} onServiceChange={setService}/>
  </main>
- <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div></footer>
+ <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div><AnalyticsConsent/></footer>
  </>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

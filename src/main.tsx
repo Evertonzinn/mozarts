@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './premium.css';
@@ -8,6 +8,7 @@ import { BrandIntro } from './components/BrandIntro';
 import { ContactExperience } from './components/ContactExperience';
 import { useScrollStory } from './components/useScrollStory';
 import './styles/scroll-story.css';
+import './styles/mobile-excellence.css';
 import { usePremiumMedia, PremiumImage } from './brand/media';
 
 const services = [
@@ -46,8 +47,39 @@ function App(){
  const premium=usePremiumMedia();
  const {active,progressRef}=useScrollStory();
  const [open,setOpen]=useState(false);
+ const menuButton=useRef<HTMLButtonElement>(null);
+ const navRef=useRef<HTMLElement>(null);
  const [service,setService]=useState(services[0].value);
- useEffect(()=>{const f=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);
+ useEffect(()=>{
+  if(!open)return;
+  const desktop=window.matchMedia('(min-width: 901px)');
+  const close=()=>setOpen(false);
+  const key=(e:KeyboardEvent)=>{
+   if(e.key==='Escape'){close();menuButton.current?.focus()}
+  };
+  const outside=(e:PointerEvent)=>{
+   const target=e.target;
+   if(target instanceof Node&&!navRef.current?.contains(target)&&!menuButton.current?.contains(target))close();
+  };
+  const focusOutside=(e:FocusEvent)=>{
+   const target=e.target;
+   if(target instanceof Node&&!navRef.current?.contains(target)&&!menuButton.current?.contains(target))close();
+  };
+  const resize=()=>{if(desktop.matches)close()};
+  resize();
+  window.addEventListener('keydown',key);
+  window.addEventListener('pointerdown',outside,{passive:true});
+  document.addEventListener('focusin',focusOutside);
+  window.addEventListener('hashchange',close);
+  desktop.addEventListener('change',resize);
+  return()=>{
+   window.removeEventListener('keydown',key);
+   window.removeEventListener('pointerdown',outside);
+   document.removeEventListener('focusin',focusOutside);
+   window.removeEventListener('hashchange',close);
+   desktop.removeEventListener('change',resize);
+  };
+ },[open]);
  useEffect(()=>{
   const hero=document.querySelector<HTMLElement>('.hero');
   const header=document.querySelector<HTMLElement>('.header');
@@ -105,7 +137,16 @@ function App(){
  return <>
  <a className="skip" href="#conteudo">Pular para conteúdo</a>
  <BrandIntro/>
- <header className="header wrap"><span className="story-progress" ref={progressRef} aria-hidden="true"/><Brand premium={premium}/><button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button><nav id="nav" className={open?'open':''}>{nav.map(([name,url])=><a key={url} href={url} aria-current={active===url?'location':undefined} onClick={()=>setOpen(false)}>{name}</a>)}</nav><a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a></header>
+ <header className={'header wrap'+(open?' menu-is-open':'')}>
+  <span className="story-progress" ref={progressRef} aria-hidden="true"/>
+  <Brand premium={premium}/>
+  <button ref={menuButton} type="button" className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(value=>!value)}><span>{open?'Fechar':'Menu'}</span><Icon name={open?'close':'menu'}/></button>
+  <nav ref={navRef} id="nav" aria-label="Navegação principal" className={open?'open':''}>
+   <span className="mobile-nav-kicker" aria-hidden="true">EXPLORE A MOZART</span>
+   {nav.map(([name,url],i)=><a key={url} href={url} aria-current={active===url?'location':undefined} onClick={()=>setOpen(false)}><span className="mobile-nav-index" aria-hidden="true">0{i+1}</span><span>{name}</span><span className="mobile-nav-arrow" aria-hidden="true"><Icon name="arrow"/></span></a>)}
+  </nav>
+  <a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a>
+ </header>
  <main id="conteudo">
  <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art living-hero" aria-hidden="true">
    <div className="silk s1"/><div className="silk s2"/><div className="silk s3"/>

@@ -5,6 +5,7 @@ import './premium.css';
 import './styles/service-experience.css';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { BrandIntro } from './components/BrandIntro';
+import { ContactExperience } from './components/ContactExperience';
 import { useScrollStory } from './components/useScrollStory';
 import './styles/scroll-story.css';
 import { usePremiumMedia, PremiumImage } from './brand/media';
@@ -173,7 +174,7 @@ function App(){
    </div>
   </div>
  </section>
- <section id="contato" className="contact section"><div className="wrap"><div className="contact-banner"><h2>Vamos construir<br/>algo extraordinário juntos?</h2><p>Fale com a nossa equipe e descubra como a MozArt pode impulsionar o seu negócio.</p><a href="#formulario" className="btn gold">Solicitar orçamento <Icon name="arrow"/></a></div><form id="formulario" className="contact-form" name="orcamento" method="POST" action="/obrigado.html" onSubmit={e=>{if(import.meta.env.DEV){e.preventDefault();window.alert("Ambiente de desenvolvimento: o formulário não envia dados. Valide o recebimento no Netlify antes do lançamento.");}}}><input type="hidden" name="form-name" value="orcamento"/><p hidden><label>Não preencha<input name="bot-field"/></label></p><div className="form-heading"><p className="eyebrow">Vamos conversar</p><h2>Conte sobre seu projeto.</h2></div><label>Nome<input name="nome" autoComplete="name" required maxLength={120}/></label><label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254}/></label><label>Empresa<input name="empresa" autoComplete="organization" maxLength={120}/></label><label>Serviço<select name="servico" value={service} onChange={e=>setService(e.target.value)}>{services.map(s=><option key={s.value}>{s.value}</option>)}</select></label><label className="full">Descreva seu projeto<textarea name="mensagem" required maxLength={3000} rows={4}/></label><label className="full consent"><input type="checkbox" name="consentimento" value="sim" required/> Autorizo o uso dos dados informados para responder a esta solicitação comercial. Não inclua informações sensíveis.</label><button className="btn gold" type="submit">Enviar solicitação <Icon name="arrow"/></button></form></div></section>
+ <ContactExperience services={services} service={service} onServiceChange={setService}/>
  </main>
  <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div></footer>
  </>;

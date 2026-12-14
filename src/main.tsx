@@ -45,6 +45,60 @@ function App(){
  useEffect(()=>{const t=window.setTimeout(()=>setLoading(false),650);return()=>window.clearTimeout(t)},[]);
  useEffect(()=>{const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});els.forEach(el=>{el.classList.add('observe');io.observe(el)});return()=>io.disconnect()},[]);
  useEffect(()=>{const f=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);
+ useEffect(()=>{
+  const hero=document.querySelector<HTMLElement>('.hero');
+  const header=document.querySelector<HTMLElement>('.header');
+  if(!hero||!header)return;
+  const fine=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const buttons=Array.from(document.querySelectorAll<HTMLElement>('.hero .actions .btn, .header-cta'));
+  let frame=0;
+  let x=0,y=0;
+  const render=()=>{frame=0;hero.style.setProperty('--parallax-x',x+'px');hero.style.setProperty('--parallax-y',y+'px')};
+  const schedule=()=>{if(!frame)frame=window.requestAnimationFrame(render)};
+  const resetHero=()=>{x=0;y=0;schedule()};
+  const move=(event:PointerEvent)=>{
+   if(!fine.matches||event.pointerType!=='mouse')return;
+   const rect=hero.getBoundingClientRect();
+   if(!rect.width||!rect.height)return;
+   x=Math.max(-1,Math.min(1,(event.clientX-rect.left)/rect.width*2-1))*15;
+   y=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1))*10;
+   schedule();
+  };
+  const resetButton=(button:HTMLElement)=>{button.style.removeProperty('--magnet-x');button.style.removeProperty('--magnet-y')};
+  const magnet=(event:PointerEvent)=>{
+   const button=event.currentTarget as HTMLElement;
+   if(!fine.matches||event.pointerType!=='mouse'){resetButton(button);return}
+   const rect=button.getBoundingClientRect();
+   const clamp=(v:number)=>Math.max(-5,Math.min(5,v));
+   button.style.setProperty('--magnet-x',clamp((event.clientX-rect.left-rect.width/2)*.12)+'px');
+   button.style.setProperty('--magnet-y',clamp((event.clientY-rect.top-rect.height/2)*.18)+'px');
+  };
+  const leave=(event:Event)=>resetButton(event.currentTarget as HTMLElement);
+  const scroll=()=>header.classList.toggle('is-scrolled',window.scrollY>32);
+  const reset=()=>{resetHero();buttons.forEach(resetButton)};
+  scroll();
+  window.addEventListener('scroll',scroll,{passive:true});
+  window.addEventListener('blur',reset);
+  fine.addEventListener('change',reset);
+  hero.addEventListener('pointermove',move,{passive:true});
+  hero.addEventListener('pointerleave',resetHero);
+  hero.addEventListener('pointercancel',resetHero);
+  buttons.forEach(button=>{
+   button.addEventListener('pointermove',magnet,{passive:true});
+   button.addEventListener('pointerleave',leave);
+   button.addEventListener('pointercancel',leave);
+   button.addEventListener('blur',leave);
+  });
+  return ()=>{
+   if(frame)window.cancelAnimationFrame(frame);
+   hero.style.removeProperty('--parallax-x');hero.style.removeProperty('--parallax-y');
+   header.classList.remove('is-scrolled');
+   window.removeEventListener('scroll',scroll);window.removeEventListener('blur',reset);
+   fine.removeEventListener('change',reset);
+   hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerleave',resetHero);hero.removeEventListener('pointercancel',resetHero);
+   buttons.forEach(button=>{resetButton(button);button.removeEventListener('pointermove',magnet);button.removeEventListener('pointerleave',leave);button.removeEventListener('pointercancel',leave);button.removeEventListener('blur',leave)});
+  };
+ },[]);
  return <>
  <a className="skip" href="#conteudo">Pular para conteúdo</a>
  {loading&&<div className="preloader" aria-hidden="true">{premium?<PremiumImage name="emblem.webp" alt="" width={96} height={96} fallback={<img src="/brand/emblem.svg" alt=""/>}/>:<img src="/brand/emblem.svg" alt=""/>}<span>MozArt</span><i/></div>}

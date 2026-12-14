@@ -1,0 +1,13 @@
+/* M13 — optional analytics preferences, no modal, equal-weight choices. */
+.analytics-footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;color:#c9c7b8;font-size:.73rem}
+.analytics-settings{color:#dfc394;background:transparent;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.analytics-panel{position:fixed;z-index:80;left:18px;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));width:min(430px,calc(100% - 36px));max-height:calc(100dvh - 36px);overflow:auto;padding:20px;border-radius:16px;background:#0d291f;border:1px solid #b99a6080;box-shadow:0 16px 48px #0009;color:#f4ede0}
+.analytics-panel h2{font-size:1.75rem;line-height:1.1}
+.analytics-panel p:not(.eyebrow){font-size:.82rem;line-height:1.55;margin:12px 0}
+.analytics-panel>a{font-size:.75rem;text-decoration:underline;color:#e4c38e}
+.analytics-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.analytics-actions button{min-height:46px;padding:9px;border:1px solid #d8b475;border-radius:8px;background:#15382a;color:#f1dfc3;font-weight:600;font-size:.78rem}
+.analytics-actions button:hover{background:#254b37}
+@media(max-width:360px){.analytics-actions{grid-template-columns:1fr}}
+/* Keep primary copy visible for faster first contentful render. */
+.hero-copy>.eyebrow,.hero-copy>h1,.hero-copy>.intro{animation:none;opacity:1;transform:none}

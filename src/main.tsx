@@ -1,9 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './premium.css';
+import './styles/service-experience.css';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
+import { BrandIntro } from './components/BrandIntro';
+import { AnalyticsConsent } from './components/AnalyticsConsent';
+import { ContactExperience } from './components/ContactExperience';
+import { useScrollStory } from './components/useScrollStory';
+import './styles/scroll-story.css';
+import './styles/mobile-excellence.css';
 import { usePremiumMedia, PremiumImage } from './brand/media';
+import './styles/reference-fidelity.css';
 
 const services = [
  {icon:'design', title:'Design & Identidade', text:'Marcas, posicionamento e experiências visuais memoráveis.', value:'Design e identidade'},
@@ -39,12 +47,43 @@ function Icon({name}:{name:string}){return <svg aria-hidden="true" viewBox="0 0 
 function Brand({premium=false}:{premium?:boolean}){return <a className="brand" href="#inicio" aria-label="MozArt — início">{premium?<PremiumImage name="wordmark.webp" className="official-wordmark" alt="MozArt" width={193} height={57} fallback={<><img src="/brand/emblem.svg" alt="" width="48" height="48"/><span>MozArt</span></>}/>:<><img src="/brand/emblem.svg" alt="" width="48" height="48"/><span>MozArt</span></>}</a>}
 function App(){
  const premium=usePremiumMedia();
- const [loading,setLoading]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const {active,progressRef}=useScrollStory();
  const [open,setOpen]=useState(false);
+ const menuButton=useRef<HTMLButtonElement>(null);
+ const navRef=useRef<HTMLElement>(null);
  const [service,setService]=useState(services[0].value);
- useEffect(()=>{const t=window.setTimeout(()=>setLoading(false),650);return()=>window.clearTimeout(t)},[]);
- useEffect(()=>{const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});els.forEach(el=>{el.classList.add('observe');io.observe(el)});return()=>io.disconnect()},[]);
- useEffect(()=>{const f=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);
+ const [briefingOpen,setBriefingOpen]=useState(()=>window.location.hash==='#formulario');
+ useEffect(()=>{const show=()=>{if(window.location.hash==='#formulario')setBriefingOpen(true)};window.addEventListener('hashchange',show);return()=>window.removeEventListener('hashchange',show)},[]);
+ useEffect(()=>{
+  if(!open)return;
+  const desktop=window.matchMedia('(min-width: 901px)');
+  const close=()=>setOpen(false);
+  const key=(e:KeyboardEvent)=>{
+   if(e.key==='Escape'){close();menuButton.current?.focus()}
+  };
+  const outside=(e:PointerEvent)=>{
+   const target=e.target;
+   if(target instanceof Node&&!navRef.current?.contains(target)&&!menuButton.current?.contains(target))close();
+  };
+  const focusOutside=(e:FocusEvent)=>{
+   const target=e.target;
+   if(target instanceof Node&&!navRef.current?.contains(target)&&!menuButton.current?.contains(target))close();
+  };
+  const resize=()=>{if(desktop.matches)close()};
+  resize();
+  window.addEventListener('keydown',key);
+  window.addEventListener('pointerdown',outside,{passive:true});
+  document.addEventListener('focusin',focusOutside);
+  window.addEventListener('hashchange',close);
+  desktop.addEventListener('change',resize);
+  return()=>{
+   window.removeEventListener('keydown',key);
+   window.removeEventListener('pointerdown',outside);
+   document.removeEventListener('focusin',focusOutside);
+   window.removeEventListener('hashchange',close);
+   desktop.removeEventListener('change',resize);
+  };
+ },[open]);
  useEffect(()=>{
   const hero=document.querySelector<HTMLElement>('.hero');
   const header=document.querySelector<HTMLElement>('.header');
@@ -101,30 +140,54 @@ function App(){
  },[]);
  return <>
  <a className="skip" href="#conteudo">Pular para conteúdo</a>
- {loading&&<div className="preloader" aria-hidden="true">{premium?<PremiumImage name="emblem.webp" alt="" width={96} height={96} fallback={<img src="/brand/emblem.svg" alt=""/>}/>:<img src="/brand/emblem.svg" alt=""/>}<span>MozArt</span><i/></div>}
- <header className="header wrap"><Brand premium={premium}/><button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button><nav id="nav" className={open?'open':''}>{nav.map(([name,url])=><a key={url} href={url} onClick={()=>setOpen(false)}>{name}</a>)}</nav><a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a></header>
+ <BrandIntro/>
+ <header className={'header wrap'+(open?' menu-is-open':'')}>
+  <span className="story-progress" ref={progressRef} aria-hidden="true"/>
+  <Brand premium={premium}/>
+  <button ref={menuButton} type="button" className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(value=>!value)}><span>{open?'Fechar':'Menu'}</span><Icon name={open?'close':'menu'}/></button>
+  <nav ref={navRef} id="nav" aria-label="Navegação principal" className={open?'open':''}>
+   <span className="mobile-nav-kicker" aria-hidden="true">EXPLORE A MOZART</span>
+   {nav.map(([name,url],i)=><a key={url} href={url} aria-current={active===url?'location':undefined} onClick={()=>setOpen(false)}><span className="mobile-nav-index" aria-hidden="true">0{i+1}</span><span>{name}</span><span className="mobile-nav-arrow" aria-hidden="true"><Icon name="arrow"/></span></a>)}
+  </nav>
+  <a className="btn gold header-cta" href="#contato" onClick={()=>setBriefingOpen(true)}>Solicitar Orçamento <Icon name="arrow"/></a>
+ </header>
  <main id="conteudo">
- <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art living-hero" aria-hidden="true">
-   <div className="silk s1"/><div className="silk s2"/><div className="silk s3"/>
-   <div className="living-entrance">
-    <div className="living-aura"/>
-    <div className="living-float">
-     <div className="living-disc">
-      {premium?<PremiumImage name="emblem.webp" className="living-mark" alt="" width={800} height={800} fallback={<img className="living-mark" src="/brand/emblem.svg" alt="" width="500" height="500"/>}/>:<img className="living-mark" src="/brand/emblem.svg" alt="" width="500" height="500"/>}
-      <span className="living-reflection"/>
-     </div>
-     <span className="living-spark spark-one"/><span className="living-spark spark-two"/><span className="living-spark spark-three"/>
-    </div>
+ <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art reference-art" aria-hidden="true">
+  <div className="silk s1"/><div className="silk s2"/><div className="silk s3"/>
+  <img className="medallion" src="/brand/emblem.svg" alt="" width="500" height="500"/>
+  <div className="shine"/>
+  <PremiumImage name="hero-scene.webp" className="hero-premium" alt="" width={632} height={329}/>
+ </div></div></section>
+ <section id="servicos" className="section services sv-section" aria-labelledby="sv-heading">
+  <div className="wrap">
+   <div className="sv-heading reveal"><p className="eyebrow">Nossas soluções</p><h2 id="sv-heading">Soluções completas para sua marca</h2><p>Estratégia, design e tecnologia integrados para conquistar visibilidade, autoridade e resultados.</p></div>
+   <div className="sv-grid reveal">
+    {services.map(s=><a className="ref-service" key={s.value} href="#contato" onClick={()=>{setService(s.value);setBriefingOpen(true)}}>
+     <Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p><span className="ref-service-arrow" aria-hidden="true"><Icon name="arrow"/></span>
+    </a>)}
    </div>
-   <div className="shine"/>
-  </div></div></section>
- <section id="servicos" className="section services"><div className="wrap"><div className="center reveal"><p className="eyebrow">Nossas soluções</p><h2>Soluções completas para sua marca</h2><p>Estratégia, design e tecnologia integrados para conquistar visibilidade, autoridade e resultados.</p></div><div className="service-grid reveal">{services.map(s=><a className="service-card" key={s.title} href="#contato" onClick={()=>setService(s.value)}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p><span className="circle-arrow"><Icon name="arrow"/></span></a>)}</div></div></section>
+  </div>
+ </section>
  <PortfolioShowcase/>
- <section className="section process"><div className="wrap process-grid reveal"><div><p className="eyebrow">Nosso processo</p><h2>Da ideia<br/>ao resultado</h2></div>{process.map(s=><article key={s.title}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p></article>)}</div></section>
- <section id="sobre" className="about"><div className="wrap about-grid"><div className="studio" aria-hidden="true"><div className="desk"/><div className="laptop"><div className="screen"><img src="/brand/emblem.svg" alt=""/></div><div className="keyboard"/></div><div className="mug">M</div>{premium&&<PremiumImage name="studio.webp" className="studio-premium" alt="" width={497} height={182} loading="lazy"/>}</div><div className="about-copy reveal"><p className="eyebrow">Sobre a MozArt</p><h2>Mais que uma agência,<br/>uma parceira estratégica.</h2><p>Unimos criatividade, tecnologia e estratégia para construir marcas fortes, criar experiências digitais marcantes e buscar resultados consistentes para nossos clientes.</p></div><div className="checks reveal">{['Atendimento próximo e consultivo','Soluções personalizadas','Foco em resultados reais'].map(s=><p key={s}><Icon name="check"/>{s}</p>)}</div></div></section>
- <section id="contato" className="contact section"><div className="wrap"><div className="contact-banner"><h2>Vamos construir<br/>algo extraordinário juntos?</h2><p>Fale com a nossa equipe e descubra como a MozArt pode impulsionar o seu negócio.</p><a href="#formulario" className="btn gold">Solicitar orçamento <Icon name="arrow"/></a></div><form id="formulario" className="contact-form" name="orcamento" method="POST" action="/obrigado.html" onSubmit={e=>{if(import.meta.env.DEV){e.preventDefault();window.alert("Ambiente de desenvolvimento: o formulário não envia dados. Valide o recebimento no Netlify antes do lançamento.");}}}><input type="hidden" name="form-name" value="orcamento"/><p hidden><label>Não preencha<input name="bot-field"/></label></p><div className="form-heading"><p className="eyebrow">Vamos conversar</p><h2>Conte sobre seu projeto.</h2></div><label>Nome<input name="nome" autoComplete="name" required maxLength={120}/></label><label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254}/></label><label>Empresa<input name="empresa" autoComplete="organization" maxLength={120}/></label><label>Serviço<select name="servico" value={service} onChange={e=>setService(e.target.value)}>{services.map(s=><option key={s.value}>{s.value}</option>)}</select></label><label className="full">Descreva seu projeto<textarea name="mensagem" required maxLength={3000} rows={4}/></label><label className="full consent"><input type="checkbox" name="consentimento" value="sim" required/> Autorizo o uso dos dados informados para responder a esta solicitação comercial. Não inclua informações sensíveis.</label><button className="btn gold" type="submit">Enviar solicitação <Icon name="arrow"/></button></form></div></section>
+ <section className="section story-process" id="processo" aria-labelledby="story-process-title">
+  <div className="wrap ref-process">
+   <div className="ref-process-heading reveal"><p className="eyebrow">Nosso processo</p><h2 id="story-process-title">Da ideia<br/>ao resultado</h2></div>
+   <ol className="story-timeline reveal">{process.map((s,i)=><li key={s.title} className="story-step" style={{'--story-step':i} as React.CSSProperties}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p>{i<process.length-1&&<span className="ref-process-arrow" aria-hidden="true">›</span>}</li>)}</ol>
+  </div>
+ </section>
+ <section id="sobre" className="about story-about" aria-labelledby="story-about-title">
+  <div className="ref-about-grid">
+   <div className="studio ref-studio" aria-hidden="true"><div className="desk"/><div className="laptop"><div className="screen"><img src="/brand/emblem.svg" alt=""/></div><div className="keyboard"/></div><div className="mug">M</div><PremiumImage name="studio.webp" className="studio-premium" alt="" width={497} height={182} loading="lazy"/></div>
+   <div className="story-about-copy reveal">
+    <p className="eyebrow">Sobre a MozArt</p><h2 id="story-about-title">Mais que uma agência,<br/>uma parceira estratégica.</h2>
+    <p>Unimos criatividade, tecnologia e estratégia para construir marcas fortes, criar experiências digitais marcantes e buscar resultados consistentes para nossos clientes.</p>
+   </div>
+   <ul className="story-values reveal">{['Atendimento próximo e consultivo','Soluções personalizadas','Foco em resultados reais'].map(s=><li key={s}><Icon name="check"/>{s}</li>)}</ul>
+  </div>
+ </section>
+ <ContactExperience services={services} service={service} onServiceChange={setService} open={briefingOpen} onOpenChange={setBriefingOpen}/>
  </main>
- <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div></footer>
+ <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div><AnalyticsConsent/></footer>
  </>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

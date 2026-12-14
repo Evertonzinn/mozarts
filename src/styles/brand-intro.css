@@ -1,0 +1,23 @@
+/* M08 — finite, non-blocking brand reveal. No fabricated loading progress. */
+.brand-intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;isolation:isolate;pointer-events:none;background:#041711;animation:mozart-intro-exit .88s cubic-bezier(.4,0,.3,1) both}
+.brand-intro *{pointer-events:none}
+.brand-intro-halo{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,#24503a70,transparent 58%),linear-gradient(145deg,#041711,#0a2419 52%,#041711);animation:mozart-intro-halo .7s ease-out both}
+.brand-intro-composition{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px;animation:mozart-intro-compose .72s cubic-bezier(.2,.75,.2,1) both}
+.brand-intro-frame{position:relative;width:clamp(112px,17vw,180px);aspect-ratio:1;display:grid;place-items:center}
+.brand-intro-orbit{position:absolute;inset:-7px;border:1px solid #d6ac6840;border-radius:50%;border-top-color:#f2d29b;transform:rotate(-45deg);animation:mozart-intro-orbit .72s ease-out both}
+.brand-intro-disc{width:100%;height:100%;position:relative;clip-path:circle(46.5% at 49% 50%);isolation:isolate;overflow:hidden}
+.brand-intro-mark{width:100%;height:100%;display:block;object-fit:contain}
+.brand-intro-reflection{position:absolute;inset:0;background:linear-gradient(116deg,transparent 34%,#fff5cc08 41%,#fff2c75c 50%,#fff5cc08 57%,transparent 66%);mix-blend-mode:screen;opacity:0;animation:mozart-intro-reflect .63s ease-out .06s both}
+.brand-intro-name{font:400 clamp(2rem,5vw,3.1rem)/1.1 var(--serif);color:#f3dfb8;letter-spacing:-.055em;margin-top:8px;animation:mozart-intro-label .55s ease-out .06s both}
+.brand-intro-signature{color:#d7ba8b;text-transform:uppercase;text-align:center;font-size:clamp(.51rem,1.5vw,.67rem);letter-spacing:.18em;animation:mozart-intro-label .55s ease-out .11s both}
+.brand-intro-line{height:1px;width:72px;background:linear-gradient(90deg,transparent,#d8ad68,transparent);margin-top:9px;animation:mozart-intro-line .55s ease-out both}
+@keyframes mozart-intro-exit{0%,48%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes mozart-intro-compose{0%{opacity:0;transform:translateY(9px) scale(.96)}45%,100%{opacity:1;transform:none}}
+@keyframes mozart-intro-halo{from{opacity:.35}to{opacity:1}}
+@keyframes mozart-intro-orbit{from{opacity:0;transform:rotate(-75deg) scale(.94)}to{opacity:1;transform:rotate(25deg) scale(1)}}
+@keyframes mozart-intro-reflect{0%{opacity:0;transform:translateX(-100%)}28%,60%{opacity:.9}100%{opacity:0;transform:translateX(100%)}}
+@keyframes mozart-intro-label{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes mozart-intro-line{from{opacity:0;transform:scaleX(.15)}to{opacity:1;transform:scaleX(1)}}
+/* Do not obscure a focused control or impose a second reveal on repeat visits. */
+#root:focus-within .brand-intro{display:none}
+@media(prefers-reduced-motion:reduce){.brand-intro{display:none!important}}

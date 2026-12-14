@@ -1,0 +1,61 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './styles.css';
+
+const services = [
+ {icon:'design', title:'Design & Identidade', text:'Marcas, posicionamento e experiências visuais memoráveis.', value:'Design e identidade'},
+ {icon:'megaphone', title:'Publicidade & Performance', text:'Campanhas criativas que geram alcance e conversão.', value:'Publicidade e performance'},
+ {icon:'layers', title:'Sites & Plataformas', text:'Soluções digitais modernas, rápidas e eficientes.', value:'Sites e plataformas'},
+ {icon:'chart', title:'Estratégia & Crescimento', text:'Planejamento, conteúdo e ações para impulsionar seu negócio.', value:'Estratégia e crescimento'}
+];
+const process = [
+ {icon:'bulb',title:'Descoberta',text:'Entendemos sua necessidade e objetivos.'},
+ {icon:'pen',title:'Estratégia',text:'Planejamos a melhor solução para sua marca.'},
+ {icon:'layers',title:'Criação',text:'Transformamos a estratégia em experiências reais.'},
+ {icon:'rocket',title:'Resultado',text:'Buscamos valor, visibilidade e crescimento.'}
+];
+const nav = [['Início','#inicio'],['Serviços','#servicos'],['Portfólio','#portfolio'],['Sobre','#sobre'],['Contato','#contato']];
+const paths:Record<string,React.ReactNode> = {
+ design:<><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M1 20h22l-2-4H3z"/></>,
+ megaphone:<><path d="M3 9h6l10-5v16l-10-5H3zM7 15l2 6h4l-2-5M21 8l2-2M21 16l2 2"/></>,
+ layers:<><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></>,
+ chart:<><path d="M3 21V12h4v9M10 21V8h4v13M17 21V4h4v17M2 7l6-5 5 3 8-4"/></>,
+ bulb:<><path d="M8 17h8M9 21h6M8 16c0-3-4-4-4-9a8 8 0 0 1 16 0c0 5-4 6-4 9"/></>,
+ pen:<><path d="m3 21 4-1L21 6l-4-4L3 16zM14 5l5 5M3 16l4 4"/></>,
+ rocket:<><path d="M7 17 3 21l1-5 3-3M12 19l-1 3 6-4 4-10 1-6-6 1-10 4-4 6 3-1M7 17l-2-2 11-11"/><circle cx="16" cy="8" r="2"/></>,
+ gem:<><path d="m3 3-2 6 11 13L23 9l-2-6zM1 9h22M8 3l4 19 4-19"/></>,
+ target:<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><path d="m12 12 10-10M18 2h4v4"/></>,
+ check:<><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></>,
+ arrow:<path d="M3 12h17m-6-6 6 6-6 6"/>,
+ left:<path d="M21 12H4m6-6-6 6 6 6"/>,
+ menu:<path d="M3 6h18M3 12h18M3 18h18"/>,
+ close:<path d="m5 5 14 14M19 5 5 19"/>,
+ play:<path d="m8 4 12 8-12 8z"/>
+};
+function Icon({name}:{name:string}){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>}
+function Brand(){return <a className="brand" href="#inicio" aria-label="MozArt — início"><img src="/brand/emblem.svg" alt="" width="48" height="48"/><span>MozArt</span></a>}
+function App(){
+ const [loading,setLoading]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const [open,setOpen]=useState(false);
+ const [service,setService]=useState(services[0].value);
+ const rail=useRef<HTMLDivElement>(null);
+ useEffect(()=>{const t=window.setTimeout(()=>setLoading(false),650);return()=>window.clearTimeout(t)},[]);
+ useEffect(()=>{const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});els.forEach(el=>{el.classList.add('observe');io.observe(el)});return()=>io.disconnect()},[]);
+ useEffect(()=>{const f=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[]);
+ const scroll=(direction:number)=>rail.current?.scrollBy({left:direction*(rail.current.clientWidth*.65),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ return <>
+ <a className="skip" href="#conteudo">Pular para conteúdo</a>
+ {loading&&<div className="preloader" aria-hidden="true"><img src="/brand/emblem.svg" alt=""/><span>MozArt</span><i/></div>}
+ <header className="header wrap"><Brand/><button className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button><nav id="nav" className={open?'open':''}>{nav.map(([name,url])=><a key={url} href={url} onClick={()=>setOpen(false)}>{name}</a>)}</nav><a className="btn gold header-cta" href="#contato">Solicitar Orçamento <Icon name="arrow"/></a></header>
+ <main id="conteudo">
+ <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art" aria-hidden="true"><div className="silk s1"/><div className="silk s2"/><div className="silk s3"/><img className="medallion" src="/brand/emblem.svg" alt="" width="500" height="500"/><div className="shine"/></div></div></section>
+ <section id="servicos" className="section services"><div className="wrap"><div className="center reveal"><p className="eyebrow">Nossas soluções</p><h2>Soluções completas para sua marca</h2><p>Estratégia, design e tecnologia integrados para conquistar visibilidade, autoridade e resultados.</p></div><div className="service-grid reveal">{services.map(s=><a className="service-card" key={s.title} href="#contato" onClick={()=>setService(s.value)}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p><span className="circle-arrow"><Icon name="arrow"/></span></a>)}</div></div></section>
+ <section id="portfolio" className="section portfolio"><div className="wrap portfolio-grid"><div className="reveal"><p className="eyebrow">Portfólio</p><h2>Projetos que<br/>contam histórias</h2><p>Explore direções visuais que traduzem criatividade e estratégia.</p><p className="note">Prévias conceituais — cases em validação.</p><div className="rail-controls"><button aria-label="Projeto anterior" onClick={()=>scroll(-1)}><Icon name="left"/></button><button aria-label="Próximo projeto" onClick={()=>scroll(1)}><Icon name="arrow"/></button></div></div><div className="rail" ref={rail} tabIndex={0} aria-label="Prévias de projetos"><article className="project mise"><span className="project-icon">♜</span><strong>MISE</strong><small>GESTÃO GASTRONÔMICA</small></article><article className="project ows"><span className="globe"/><strong>OneWorld</strong><small>SOFTWARE</small></article><article className="project eversa"><span className="project-icon">≋</span><strong>EVERSA</strong><small>SOLUÇÕES DIGITAIS</small></article></div></div></section>
+ <section className="section process"><div className="wrap process-grid reveal"><div><p className="eyebrow">Nosso processo</p><h2>Da ideia<br/>ao resultado</h2></div>{process.map(s=><article key={s.title}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p></article>)}</div></section>
+ <section id="sobre" className="about"><div className="wrap about-grid"><div className="studio" aria-hidden="true"><div className="desk"/><div className="laptop"><div className="screen"><img src="/brand/emblem.svg" alt=""/></div><div className="keyboard"/></div><div className="mug">M</div></div><div className="about-copy reveal"><p className="eyebrow">Sobre a MozArt</p><h2>Mais que uma agência,<br/>uma parceira estratégica.</h2><p>Unimos criatividade, tecnologia e estratégia para construir marcas fortes, criar experiências digitais marcantes e buscar resultados consistentes para nossos clientes.</p></div><div className="checks reveal">{['Atendimento próximo e consultivo','Soluções personalizadas','Foco em resultados reais'].map(s=><p key={s}><Icon name="check"/>{s}</p>)}</div></div></section>
+ <section id="contato" className="contact section"><div className="wrap"><div className="contact-banner"><h2>Vamos construir<br/>algo extraordinário juntos?</h2><p>Fale com a nossa equipe e descubra como a MozArt pode impulsionar o seu negócio.</p><a href="#formulario" className="btn gold">Solicitar orçamento <Icon name="arrow"/></a></div><form id="formulario" className="contact-form" name="orcamento" method="POST" action="/obrigado.html"><input type="hidden" name="form-name" value="orcamento"/><p hidden><label>Não preencha<input name="bot-field"/></label></p><div className="form-heading"><p className="eyebrow">Vamos conversar</p><h2>Conte sobre seu projeto.</h2></div><label>Nome<input name="nome" autoComplete="name" required maxLength={120}/></label><label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254}/></label><label>Empresa<input name="empresa" autoComplete="organization" maxLength={120}/></label><label>Serviço<select name="servico" value={service} onChange={e=>setService(e.target.value)}>{services.map(s=><option key={s.value}>{s.value}</option>)}</select></label><label className="full">Descreva seu projeto<textarea name="mensagem" required maxLength={3000} rows={4}/></label><label className="full consent"><input type="checkbox" name="consentimento" value="sim" required/> Autorizo o uso dos dados informados para responder a esta solicitação comercial. Não inclua informações sensíveis.</label><button className="btn gold" type="submit">Enviar solicitação <Icon name="arrow"/></button></form></div></section>
+ </main>
+ <footer className="footer wrap"><div className="footer-top"><Brand/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div></footer>
+ </>;
+}
+createRoot(document.getElementById('root')!).render(<App/>);

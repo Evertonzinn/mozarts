@@ -4,8 +4,14 @@ import '../styles/analytics-consent.css';
 const ID='G-8KFGNFZF83';
 const KEY='mozart:analytics-consent:v1';
 type Choice='granted'|'denied';
-type AnalyticsWindow=Window & {dataLayer?:unknown[];gtag?:(...args:unknown[])=>void;[key:`ga-disable-${string}`]:boolean|undefined};
-const analyticsWindow=window as AnalyticsWindow;
+declare global {
+ interface Window {
+  dataLayer?:unknown[];
+  gtag?:(...args:unknown[])=>void;
+  'ga-disable-G-8KFGNFZF83'?:boolean;
+ }
+}
+const analyticsWindow=window;
 const enabled=import.meta.env.PROD&&location.protocol==='https:'&&['mozarts.com.br','www.mozarts.com.br'].includes(location.hostname);
 const denied={analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'} as const;
 function readChoice():Choice|null{

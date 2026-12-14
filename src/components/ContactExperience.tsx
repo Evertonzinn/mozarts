@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import '../styles/contact-experience.css';
 
 type Service={title:string;value:string};
-type Props={services:readonly Service[];service:string;onServiceChange:(value:string)=>void};
+type Props={services:readonly Service[];service:string;onServiceChange:(value:string)=>void;open:boolean;onOpenChange:(value:boolean)=>void};
 
 // The static Netlify form remains supported only when explicitly enabled
 // on a deployment with verified Forms processing. Self-hosted Caddy defaults off.
@@ -10,7 +10,7 @@ const submissionEnabled=import.meta.env.PROD&&import.meta.env.VITE_MOZART_NETLIF
 
 function Arrow(){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>}
 
-export function ContactExperience({services,service,onServiceChange}:Props){
+export function ContactExperience({services,service,onServiceChange,open,onOpenChange}:Props){
  const [message,setMessage]=useState('');
  const [status,setStatus]=useState('');
  function submit(event:FormEvent<HTMLFormElement>){
@@ -26,8 +26,9 @@ export function ContactExperience({services,service,onServiceChange}:Props){
    setStatus('Briefing validado neste navegador. Nenhuma solicitação foi enviada.');
   }
  }
- return <section id="contato" className="section cx-section" aria-labelledby="cx-heading">
-  <div className="wrap cx-layout">
+ return <section id="contato" className="section cx-section" aria-labelledby="ref-contact-title">
+  <div className="wrap ref-contact-banner"><h2 id="ref-contact-title">Vamos construir<br/>algo extraordinário juntos?</h2><p>Fale com a nossa equipe e descubra como a MozArt pode impulsionar o seu negócio.</p><button type="button" className="btn gold" aria-expanded={open} aria-controls="ref-briefing" onClick={()=>onOpenChange(!open)}>{open?'Recolher briefing':'Solicitar orçamento'} <Arrow/></button></div>
+  <div id="ref-briefing" className="wrap cx-layout" hidden={!open}>
    <div className="cx-intro reveal">
     <p className="eyebrow">Vamos conversar / 01</p>
     <h2 id="cx-heading">Grandes ideias <em>começam com uma conversa.</em></h2>

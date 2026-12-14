@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './premium.css';
+import './styles/service-experience.css';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { usePremiumMedia, PremiumImage } from './brand/media';
 
@@ -118,7 +119,35 @@ function App(){
    </div>
    <div className="shine"/>
   </div></div></section>
- <section id="servicos" className="section services"><div className="wrap"><div className="center reveal"><p className="eyebrow">Nossas soluções</p><h2>Soluções completas para sua marca</h2><p>Estratégia, design e tecnologia integrados para conquistar visibilidade, autoridade e resultados.</p></div><div className="service-grid reveal">{services.map(s=><a className="service-card" key={s.title} href="#contato" onClick={()=>setService(s.value)}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p><span className="circle-arrow"><Icon name="arrow"/></span></a>)}</div></div></section>
+ <section id="servicos" className="section services sv-section" aria-labelledby="sv-heading">
+  <div className="wrap">
+   <div className="sv-heading reveal">
+    <div><p className="eyebrow">Nossas soluções / 01—04</p><h2 id="sv-heading">Soluções completas <em>para sua marca.</em></h2></div>
+    <p>Estratégia, design e tecnologia integrados para conquistar visibilidade, autoridade e resultados.</p>
+   </div>
+   <div className="sv-grid reveal">
+    {services.map((s,i)=><a className={'sv-card sv-'+s.icon} key={s.title} href="#contato" onClick={()=>setService(s.value)}
+      onPointerMove={event=>{
+       if(event.pointerType!=='mouse'||!window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches)return;
+       const el=event.currentTarget,rect=el.getBoundingClientRect();
+       if(!rect.width||!rect.height)return;
+       const clamp=(v:number)=>Math.min(1,Math.max(0,v));
+       const x=clamp((event.clientX-rect.left)/rect.width),y=clamp((event.clientY-rect.top)/rect.height);
+       el.style.setProperty('--sv-x',(x*100).toFixed(1)+'%');el.style.setProperty('--sv-y',(y*100).toFixed(1)+'%');
+       el.style.setProperty('--sv-rx',((.5-y)*5).toFixed(2)+'deg');el.style.setProperty('--sv-ry',((x-.5)*5).toFixed(2)+'deg');
+      }}
+      onPointerLeave={event=>{for(const key of ['--sv-x','--sv-y','--sv-rx','--sv-ry'])event.currentTarget.style.removeProperty(key)}}
+      onPointerCancel={event=>{for(const key of ['--sv-x','--sv-y','--sv-rx','--sv-ry'])event.currentTarget.style.removeProperty(key)}}>
+     <div className="sv-surface">
+      <div className="sv-visual" aria-hidden="true"><div className="sv-orbit"/><div className="sv-orbit sv-orbit-inner"/><span className="sv-icon"><Icon name={s.icon}/></span><span className="sv-star">✦</span><span className="sv-index">0{i+1}</span></div>
+      <div className="sv-content"><h3>{s.title}</h3><p>{s.text}</p></div>
+      <div className="sv-action"><span>Solicitar orçamento</span><span className="sv-arrow"><Icon name="arrow"/></span></div>
+     </div>
+    </a>)}
+   </div>
+   <div className="sv-footer"><span>DESIGN · PUBLICIDADE · ESTRATÉGIA</span><a href="#contato">Vamos conversar sobre seu projeto <Icon name="arrow"/></a></div>
+  </div>
+ </section>
  <PortfolioShowcase/>
  <section className="section process"><div className="wrap process-grid reveal"><div><p className="eyebrow">Nosso processo</p><h2>Da ideia<br/>ao resultado</h2></div>{process.map(s=><article key={s.title}><Icon name={s.icon}/><h3>{s.title}</h3><p>{s.text}</p></article>)}</div></section>
  <section id="sobre" className="about"><div className="wrap about-grid"><div className="studio" aria-hidden="true"><div className="desk"/><div className="laptop"><div className="screen"><img src="/brand/emblem.svg" alt=""/></div><div className="keyboard"/></div><div className="mug">M</div>{premium&&<PremiumImage name="studio.webp" className="studio-premium" alt="" width={497} height={182} loading="lazy"/>}</div><div className="about-copy reveal"><p className="eyebrow">Sobre a MozArt</p><h2>Mais que uma agência,<br/>uma parceira estratégica.</h2><p>Unimos criatividade, tecnologia e estratégia para construir marcas fortes, criar experiências digitais marcantes e buscar resultados consistentes para nossos clientes.</p></div><div className="checks reveal">{['Atendimento próximo e consultivo','Soluções personalizadas','Foco em resultados reais'].map(s=><p key={s}><Icon name="check"/>{s}</p>)}</div></div></section>

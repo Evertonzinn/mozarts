@@ -69,3 +69,107 @@
     transform: none;
   }
 }
+
+
+/* M04 — Living Brand Identity: independent original emblem, silk scenery,
+   clipped light sweep, and finite compositor-friendly motion. */
+.hero-art.living-hero {
+  inset: calc(-1 * var(--masthead-height)) -4.5vw 0 44%;
+  background: radial-gradient(ellipse at 60% 47%, #1b503a66, transparent 65%);
+}
+.living-hero .silk { z-index: 0; }
+.living-hero .s2 { z-index: 3; bottom: -24%; }
+.living-hero .s3 { z-index: 0; }
+.living-hero .shine {
+  background: linear-gradient(90deg, #02130d 0%, #041711a6 12%, transparent 34%),
+              linear-gradient(180deg, #041711ed 0%, transparent 23%);
+  z-index: 4;
+}
+.living-entrance {
+  position: relative;
+  z-index: 2;
+  width: min(82%, 530px);
+  aspect-ratio: 1;
+  margin: 5% 0 0 9%;
+  animation: living-arrive 1.2s cubic-bezier(.16,.85,.22,1) .65s both;
+}
+.living-aura {
+  position: absolute;
+  inset: -5%;
+  background: radial-gradient(circle, #e0ac5422 0%, #d2a35d19 42%, transparent 72%);
+  animation: living-aura 3s ease-in-out 1.85s both;
+}
+.living-float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 20px 20px #0009) drop-shadow(0 0 12px #d4a55738);
+  animation: living-drift 3s ease-in-out 1.85s both;
+}
+.living-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: circle(46.5% at 49% 50%);
+  overflow: hidden;
+  isolation: isolate;
+}
+.living-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.living-reflection {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(116deg, transparent 35%, #fff5cc08 42%, #fff2c75c 50%, #fff5cc08 57%, transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: living-light 2.7s ease-in-out 1.85s both;
+}
+.living-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffe4ab;
+  box-shadow: 0 0 12px #ffda8a;
+  opacity: 0;
+  animation: living-spark 2.5s ease-out 1.9s both;
+}
+.spark-one { top: 22%; right: 12%; }
+.spark-two { bottom: 20%; left: 13%; width: 4px; height: 4px; animation-delay: 2.2s; }
+.spark-three { top: 12%; left: 29%; width: 5px; height: 5px; animation-delay: 2.3s; }
+@keyframes living-arrive {
+  from { opacity: 0; transform: translate3d(65px,0,0) scale(.94); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes living-drift {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes living-aura {
+  0%,100% { opacity: .65; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes living-light {
+  0% { opacity: 0; transform: translateX(-100%); }
+  20%,70% { opacity: .8; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+@keyframes living-spark {
+  0% { opacity: 0; transform: translateY(0) scale(.5); }
+  35% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-24px) scale(.7); }
+}
+@media (max-width: 720px) {
+  .hero-art.living-hero { inset: auto; height: clamp(280px, 83vw, 440px); }
+  .living-entrance { width: min(85%, 360px); margin: 0; }
+  .living-hero .shine { display: block; background: linear-gradient(180deg, #051b13 0%, transparent 22%); }
+  .living-hero .s2 { bottom: -30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .living-entrance, .living-float, .living-aura { animation: none !important; transform: none; opacity: 1; }
+  .living-reflection, .living-spark { display: none; }
+}

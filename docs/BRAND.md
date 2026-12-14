@@ -9,3 +9,7 @@ O emblema em public/brand/emblem.svg é um desenho provisório, não o arquivo o
 - contraste, teclado, reduced motion, menu, carrossel, formulário real.
 - verificar performance e imagens oficiais otimizadas.
 - publicar somente após revisão de conteúdo, contatos e política de privacidade.
+
+
+## M02 — mídia recuperada
+O pacote de mídia separado contém o isotipo recuperado e recortes do mockup aprovado como referência visual. Os recortes de wordmark, hero, estúdio e cards são provisórios. O arquivo manifest.json controla a ativação. Nenhum manual interno ou imagem de referência completa foi publicado.

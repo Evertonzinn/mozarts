@@ -1,0 +1,26 @@
+/* Scoped CRM layout, no changes to the public identity. */
+.crm-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.crm-metrics .ws-metric>span{font-size:.8rem;color:#b8c7bd}
+.crm-board{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;overflow-x:auto;align-items:start;padding:2px 2px 16px;scrollbar-color:#8b7955 #091f17}
+.crm-column{border:1px solid #c5a46d30;background:#091f17;border-radius:12px;padding:10px;min-width:0}
+.crm-column>header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 5px 13px;border-bottom:2px solid #9a8b68}
+.crm-column h3{font-size:.88rem;font-weight:650}
+.crm-column>header span{font-size:.72rem;color:#d5b780}
+.crm-won>header{border-color:#75b18a}.crm-lost>header{border-color:#b98179}.crm-proposal>header{border-color:#d5b780}
+.crm-lead{display:grid;gap:7px;text-align:left;width:100%;background:#112e23;color:#f7efe2;border:1px solid #c5a46d30;border-radius:9px;margin-top:10px;padding:12px;overflow-wrap:anywhere}
+.crm-lead:hover{border-color:#d5b780}.crm-lead strong{font-size:.92rem}.crm-lead small{font-size:.74rem}
+.crm-source{font-size:.62rem;color:#d5b780;text-transform:uppercase;letter-spacing:.1em}
+.crm-service{font-size:.76rem;color:#e3d3b6}
+.crm-date{font-size:.71rem;color:#c6d8ca}.crm-date.late{color:#ffc2ad}
+.crm-empty{font-size:.78rem;color:#a5b6aa;margin:14px 3px}
+.crm-pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}
+.crm-pager button{min-height:36px;padding:5px 12px}
+.crm-panel>.ws-subheading{margin-top:0}
+.crm-form,.crm-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.crm-wide{grid-column:1/-1}
+.crm textarea{width:100%;min-width:0;background:#0a2119;border:1px solid #567060;border-radius:8px;color:#f7efe2;padding:12px;font:inherit;resize:vertical}
+.crm-brief,.crm-history-item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.crm-detail>div{min-width:0;overflow-wrap:anywhere}.crm-detail h3{margin-top:20px}.crm-convert{margin-top:16px}
+.crm-history{border-top:1px solid #c5a46d30;margin-top:24px;padding-top:20px}.crm-history form{margin:15px 0}
+.crm-history form button{justify-self:start}.crm-history-item{padding:12px 0;border-top:1px solid #c5a46d30}
+@media(max-width:750px){.crm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-form,.crm-detail{grid-template-columns:1fr}}

@@ -72,3 +72,6 @@ mozart:
   mail:
     enabled: ${MOZART_MAIL_ENABLED:false}
     from: ${MOZART_MAIL_FROM:no-reply@mozarts.com.br}
+  crm:
+    public-enabled: ${MOZART_CRM_PUBLIC_ENABLED:false}
+    notify-to: ${MOZART_CRM_NOTIFY_TO:}

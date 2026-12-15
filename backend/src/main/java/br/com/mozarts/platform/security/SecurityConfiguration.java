@@ -37,6 +37,12 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/api/v1/iam/accounts", "/api/v1/iam/invitations").hasAuthority("iam:read")
                 .requestMatchers(HttpMethod.POST, "/api/v1/iam/invitations", "/api/v1/iam/invitations/*/cancel",
                     "/api/v1/iam/accounts/*/state", "/api/v1/iam/accounts/*/revoke-sessions").hasAuthority("iam:manage")
+                .requestMatchers(HttpMethod.GET, "/api/v1/public/briefing/status").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/public/briefing").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/crm/leads", "/api/v1/crm/metrics", "/api/v1/crm/leads/*/history").hasAuthority("crm:read")
+                .requestMatchers(HttpMethod.GET, "/api/v1/crm/owners").hasAuthority("crm:assign")
+                .requestMatchers(HttpMethod.POST, "/api/v1/crm/leads", "/api/v1/crm/leads/*/update", "/api/v1/crm/leads/*/note").hasAuthority("crm:manage")
+                .requestMatchers(HttpMethod.POST, "/api/v1/crm/leads/*/convert").hasAuthority("crm:convert")
                 .requestMatchers(HttpMethod.GET, "/api/v1/workspace/capabilities").hasAuthority("workspace:read")
                 .requestMatchers(HttpMethod.GET, "/api/v1/workspace/dashboard").hasAuthority("dashboard:read")
                 .requestMatchers(HttpMethod.GET, "/api/v1/workspace/settings").hasAuthority("settings:read")

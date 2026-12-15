@@ -41,7 +41,7 @@ function FormShell({children,action,onCancel,caption='Salvar'}:{children:ReactNo
 const str=(d:FormData,k:string)=>String(d.get(k)??'');
 function History({path,rev}:{path:string;rev:number}){
  const [page,setPage]=useState(0);const r=useData<Page<Event>>(path+'?page='+page,rev);
- return <section className="ops-history"><h3>Histórico e auditoria</h3><State state={r}/>{r.data?.items.length===0&&<p className="muted">Nenhum evento registrado neste módulo.</p>}{r.data?.items.map(e=><article key={e.id}><small>{time(e.occurredAt)} · {e.actorName}</small><strong>{eventLabels[e.action]??e.action}</strong><p>{e.detail}</p></article>)}<Pager page={page} more={!!r.data?.hasMore} setPage={setPage}/></section>
+ return <section className="ops-history"><h3>Histórico de atividades</h3><State state={r}/>{r.data?.items.length===0&&<p className="muted">Nenhum evento registrado neste módulo.</p>}{r.data?.items.map(e=><article key={e.id}><small>{time(e.occurredAt)} · {e.actorName}</small><strong>{eventLabels[e.action]??e.action}</strong><p>{e.detail}</p></article>)}<Pager page={page} more={!!r.data?.hasMore} setPage={setPage}/></section>
 }
 export function Operations({account,canManage,canClients,canReview}:{account:Account;canManage:boolean;canClients:boolean;canReview:boolean}){
  const [tab,setTab]=useState<'clients'|'projects'>('projects'),[rev,setRev]=useState(0),[projectId,setProjectId]=useState<string|null>(null),[newProjectCustomer,setNewProjectCustomer]=useState<Customer|null>(null);

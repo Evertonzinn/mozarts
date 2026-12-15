@@ -33,7 +33,7 @@ export function Crm({account,canAssign,canConvert}:{account:Account;canAssign:bo
   {m&&<div className="crm-metrics">{[['Oportunidades',m.total],['Em andamento',m.open],['Ganhos',m.won],['Perdidos',m.lost],['Retornos vencidos',m.overdue],['Conversão de encerradas',m.conversionRate===null?'—':m.conversionRate.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%']].map(([title,value])=><article key={title} className="ws-metric"><span>{title}</span><strong>{value}</strong></article>)}</div>}
   {showCreate&&<Create onDone={()=>{setShowCreate(false);refresh()}} onClose={()=>setShowCreate(false)}/>}
   {selected&&<Detail key={selected.id+':'+selected.version} lead={selected} account={account} canAssign={canAssign} canConvert={canConvert} owners={owners.data} ownerError={owners.error} onDone={changed} onClose={()=>setSelected(null)}/>}
-  <div className="ws-subheading"><h2>Pipeline comercial</h2><small>20 oportunidades por etapa e página</small></div>
+  <div className="ws-subheading"><h2>Pipeline comercial</h2><small>20 oportunidades por página</small></div>
   <div className="crm-board" aria-label="Pipeline de oportunidades">
    {stages.map(([stage,label])=><Column key={stage} stage={stage} label={label} rev={rev} onSelect={setSelected}/>)}
   </div>

@@ -75,3 +75,6 @@ mozart:
   crm:
     public-enabled: ${MOZART_CRM_PUBLIC_ENABLED:false}
     notify-to: ${MOZART_CRM_NOTIFY_TO:}
+  proposal:
+    acceptance-enabled: ${MOZART_PROPOSAL_ACCEPT_ENABLED:false}
+    acceptance-url: ${MOZART_PROPOSAL_ACCEPT_URL:https://mozarts.com.br/proposta/}

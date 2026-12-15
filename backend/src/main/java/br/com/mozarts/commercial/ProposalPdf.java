@@ -47,7 +47,8 @@ public final class ProposalPdf {
         return lines;
     }
     private record Row(String text,boolean bold,float size){}
-    public static byte[] render(CommercialService.Detail detail){
+    public static byte[] render(CommercialService.Detail detail){return render(detail,null);}
+    public static byte[] render(CommercialService.Detail detail,String acceptUrl){
         var p=detail.proposal();
         List<Row> rows=new ArrayList<>();
         rows.add(new Row("Proposta comercial | Revisão "+p.revision(),true,20));
@@ -84,8 +85,17 @@ public final class ProposalPdf {
                     float y=h-130;
                     while(index<lines.size()){
                         Row r=lines.get(index);float step=r.size()+7;
-                        if(y-step<57)break;
+                        if(y-step<(acceptUrl==null?57:115))break;
                         stream.setNonStrokingColor(10/255f,44/255f,32/255f);write(stream,r.bold()?bold:normal,r.size(),48,y,r.text());y-=step;index++;
+                    }
+                    if(acceptUrl!=null&&index==lines.size()){
+                        stream.setNonStrokingColor(10/255f,44/255f,32/255f);stream.addRect(48,57,260,36);stream.fill();
+                        stream.setNonStrokingColor(213/255f,183/255f,128/255f);write(stream,bold,12,64,70,"REVISAR E ACEITAR PROPOSTA");
+                        var annotation=new org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink();
+                        annotation.setRectangle(new PDRectangle(48,57,260,36));
+                        var action=new org.apache.pdfbox.pdmodel.interactive.action.PDActionURI();action.setURI(acceptUrl);annotation.setAction(action);
+                        var border=new org.apache.pdfbox.pdmodel.interactive.annotation.PDBorderStyleDictionary();border.setWidth(0);annotation.setBorderStyle(border);
+                        page.getAnnotations().add(annotation);
                     }
                     stream.setNonStrokingColor(100/255f,110/255f,105/255f);write(stream,normal,9,48,32,"MozArt  |  mozarts.com.br  |  Página "+pageNo);
                 }

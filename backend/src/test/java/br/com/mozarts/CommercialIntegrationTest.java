@@ -23,7 +23,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,
- properties={"mozart.iam.secure-cookies=false","mozart.mail.enabled=false"})
+ properties={"mozart.iam.secure-cookies=false","mozart.mail.enabled=false","mozart.proposal.acceptance-enabled=true"})
 class CommercialIntegrationTest {
  @LocalServerPort int port;
  @Autowired JdbcTemplate db;
@@ -80,5 +80,56 @@ class CommercialIntegrationTest {
   assertThat(db.queryForObject("select amount from mozart.com_contract where id=?",BigDecimal.class,UUID.fromString(cid))).isEqualByComparingTo("300.00");
   assertThat(post(admin,"commercial/contracts/"+cid+"/state","{\"status\":\"ACTIVE\",\"evidence\":\"External signed document reference\",\"version\":0}").statusCode()).isEqualTo(204);
   assertThat(get(admin,path2+"/history").body()).contains("CONTRACT_ACTIVE","ACCEPTED");
+ }
+
+ @Test void publicAcceptanceIsExplicitSingleUseAndNotifiesAdmins()throws Exception{
+  var admin=browser();var staff=browser();var client=browser();UUID adminId=user("ADMIN");login(admin,adminId);login(staff,user("STAFF"));
+  UUID customer=UUID.randomUUID();
+  db.update("insert into mozart.crm_customer(id,email,display_name,company) values (?,?,?,?)",customer,customer+"@example.invalid","Cliente sintético","Empresa");
+  String service=field(post(admin,"commercial/catalog","{\"title\":\"Design\",\"description\":\"Teste\",\"price\":100}").body(),"id");
+  LocalDate valid=LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusDays(10);
+  String original=payload(customer,service,"0.30",valid);
+  String id=field(post(admin,"commercial/proposals",original).body(),"id"),path="commercial/proposals/"+id;
+  assertThat(post(admin,path+"/share","{\"version\":0}").statusCode()).isEqualTo(409);
+  assertThat(post(admin,path+"/decision","{\"status\":\"ISSUED\",\"note\":\"\",\"version\":0}").statusCode()).isEqualTo(204);
+  assertThat(post(staff,path+"/share","{\"version\":1}").statusCode()).isEqualTo(403);
+  var old=post(admin,path+"/share","{\"version\":1}");assertThat(old.statusCode()).isEqualTo(200);
+  String oldToken=field(old.body(),"url").split("#",2)[1];
+  String oldView="{\"token\":\""+oldToken+"\"}";
+  assertThat(post(client,"public/proposal/view",oldView).statusCode()).isEqualTo(200);
+  assertThat(db.queryForObject("select status from mozart.com_proposal where id=?",String.class,UUID.fromString(id))).isEqualTo("ISSUED");
+  var next=post(admin,path+"/revision","{\"fields\":"+original+",\"version\":1}");assertThat(next.statusCode()).isEqualTo(201);
+  assertThat(post(client,"public/proposal/view",oldView).statusCode()).isEqualTo(404);
+  String id2=field(next.body(),"id"),p2="commercial/proposals/"+id2;
+  assertThat(post(admin,p2+"/decision","{\"status\":\"ISSUED\",\"note\":\"\",\"version\":0}").statusCode()).isEqualTo(204);
+  var share=post(admin,p2+"/share","{\"version\":1}");assertThat(share.statusCode()).isEqualTo(200);
+  String url=field(share.body(),"url"),token=url.split("#",2)[1],view="{\"token\":\""+token+"\"}";
+  byte[] pdf=java.util.Base64.getDecoder().decode(field(share.body(),"pdfBase64"));
+  try(var document=Loader.loadPDF(pdf)){
+   assertThat(new PDFTextStripper().getText(document)).contains("REVISAR E ACEITAR PROPOSTA");
+   boolean found=false;
+   for(var page:document.getPages())for(var annotation:page.getAnnotations())
+    if(annotation instanceof org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink link
+     &&link.getAction() instanceof org.apache.pdfbox.pdmodel.interactive.action.PDActionURI action
+     &&url.equals(action.getURI()))found=true;
+   assertThat(found).isTrue();
+  }
+  var details=post(client,"public/proposal/view",view);assertThat(details.statusCode()).isEqualTo(200);
+  assertThat(details.body()).contains("total","items").doesNotContain(customer.toString(),customer+"@example.invalid",token);
+  String accept="{\"token\":\""+token+"\",\"name\":\"Cliente teste\",\"consent\":true}";
+  var noCsrf=client.send(request("public/proposal/accept").header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(accept)).build(),HttpResponse.BodyHandlers.ofString());
+  assertThat(noCsrf.statusCode()).isEqualTo(403);
+  assertThat(post(client,"public/proposal/accept",accept.replace("true","false")).statusCode()).isEqualTo(400);
+  assertThat(post(client,"public/proposal/accept",accept).statusCode()).isEqualTo(204);
+  assertThat(post(client,"public/proposal/accept",accept).statusCode()).isEqualTo(404);
+  assertThat(post(client,"public/proposal/view",view).statusCode()).isEqualTo(404);
+  assertThat(get(admin,p2).body()).contains("ACCEPTED");
+  assertThat(get(admin,p2+"/history").body()).contains("CUSTOMER_ACCEPTED","Cliente teste");
+  assertThat(get(admin,"workspace/notifications").body()).contains("PROPOSAL_ACCEPTED");
+  assertThat(get(staff,"workspace/notifications").body()).doesNotContain("PROPOSAL_ACCEPTED");
+  assertThat(db.queryForObject("select count(*) from mozart.com_acceptance where proposal_id=?",Long.class,UUID.fromString(id2))).isEqualTo(1L);
+  assertThat(db.queryForObject("select notice_status from mozart.com_acceptance where proposal_id=?",String.class,UUID.fromString(id2))).isEqualTo("PENDING");
+  assertThat(db.queryForObject("select count(*) from mozart.iam_auth_event where account_id=? and event_type='PROPOSAL_ACCEPTED'",Long.class,adminId)).isEqualTo(1L);
+  assertThat(db.queryForObject("select token_hash from mozart.com_share where proposal_id=?",String.class,UUID.fromString(id2))).hasSize(64).isNotEqualTo(token);
  }
 }

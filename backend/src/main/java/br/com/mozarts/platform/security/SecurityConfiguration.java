@@ -37,6 +37,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/api/v1/iam/accounts", "/api/v1/iam/invitations").hasAuthority("iam:read")
                 .requestMatchers(HttpMethod.POST, "/api/v1/iam/invitations", "/api/v1/iam/invitations/*/cancel",
                     "/api/v1/iam/accounts/*/state", "/api/v1/iam/accounts/*/revoke-sessions").hasAuthority("iam:manage")
+                .requestMatchers(HttpMethod.POST, "/api/v1/public/proposal/view", "/api/v1/public/proposal/accept").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/commercial/proposals/*/share").hasAuthority("commercial:manage")
                 .requestMatchers(HttpMethod.GET, "/api/v1/public/briefing/status").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/public/briefing").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/crm/leads", "/api/v1/crm/metrics", "/api/v1/crm/leads/*/history").hasAuthority("crm:read")

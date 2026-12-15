@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class WorkspaceService {
     private static final UUID SETTINGS_ID=UUID.fromString("00000000-0000-0000-0000-000000000001");
-    private static final String NOTICE_FILTER="e.event_type in ('BOOTSTRAP','LOGIN_OK','RESET_ISSUED','RESET_COMPLETED','PROFILE_UPDATED') and e.occurred_at>=now()-interval '30 days'";
+    private static final String NOTICE_FILTER="e.event_type in ('BOOTSTRAP','LOGIN_OK','RESET_ISSUED','RESET_COMPLETED','PROFILE_UPDATED','PROPOSAL_ACCEPTED') and e.occurred_at>=now()-interval '30 days'";
     private final JdbcTemplate db;
     public WorkspaceService(JdbcTemplate db) {this.db=db;}
 

@@ -129,10 +129,10 @@ public class CommercialService {
         // Completion is internal and must persist even if the actor's account was disabled during SMTP.
         if(db.update("update mozart.com_mail set status=?,finished_at=now() where proposal_id=? and status='RESERVED'",ok?"SUBMITTED":"UNCERTAIN",id)!=1)
             throw error(HttpStatus.CONFLICT,"Estado de envio inesperado.");
-        event(actor,id,ok?"MAIL_SUBMITTED":"MAIL_UNCERTAIN",ok?"Aceito pelo SMTP; entrega não confirmada":"Resultado incerto; verificar provedor antes de qualquer novo envio");
+        event(actor,id,ok?"MAIL_SUBMITTED":"MAIL_UNCERTAIN",ok?"Envio realizado; recebimento ainda não confirmado":"Não foi possível confirmar o envio; verifique antes de reenviar");
     }
     public Page<Event> history(UUID actor,UUID id,int p){admin(actor,false);proposal(id);return page(db.query("""
-        select e.*,a.display_name from mozart.com_event e join mozart.iam_account a on a.id=e.actor_id where e.proposal_id=? order by e.occurred_at desc,e.id desc limit 51 offset ?
+        select e.*,coalesce(a.display_name,'Cliente (aceite online)') as display_name from mozart.com_event e left join mozart.iam_account a on a.id=e.actor_id where e.proposal_id=? order by e.occurred_at desc,e.id desc limit 51 offset ?
         """,(r,n)->new Event(r.getObject("id",UUID.class),r.getString("action"),r.getString("detail"),r.getString("display_name"),r.getObject("occurred_at",OffsetDateTime.class)),id,p*50));}
     private static Contract contractRow(java.sql.ResultSet r)throws java.sql.SQLException{
         return new Contract(r.getObject("id",UUID.class),r.getObject("proposal_id",UUID.class),r.getObject("customer_id",UUID.class),

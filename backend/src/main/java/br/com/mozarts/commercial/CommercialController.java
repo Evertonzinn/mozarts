@@ -17,7 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 public class CommercialController {
     private final CommercialService service;
     private final ProposalDelivery delivery;
-    public CommercialController(CommercialService service,ProposalDelivery delivery){this.service=service;this.delivery=delivery;}
+    private final ProposalAcceptance acceptance;
+    public CommercialController(CommercialService service,ProposalDelivery delivery,ProposalAcceptance acceptance){this.service=service;this.delivery=delivery;this.acceptance=acceptance;}
     public record CatalogFields(@NotBlank @Size(max=160) String title,@NotNull @Size(max=1000) String description,
         @NotNull @DecimalMin("0.00") @Digits(integer=10,fraction=2) BigDecimal price){}
     public record CatalogEdit(@NotNull @Valid CatalogFields fields,@NotNull Boolean active,@NotNull @PositiveOrZero Long version){}
@@ -48,6 +49,7 @@ public class CommercialController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
             .header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"mozart-proposta-"+id+".pdf\"").body(bytes);
     }
+    @PostMapping("/proposals/{id}/share") public ResponseEntity<ProposalAcceptance.Share> share(@AuthenticationPrincipal IdentityService.Account a,@PathVariable UUID id,@Valid @RequestBody Send r){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(acceptance.issue(a.id(),id,r.version()));}
     @PostMapping("/proposals/{id}/send") public ProposalDelivery.Result send(@AuthenticationPrincipal IdentityService.Account a,@PathVariable UUID id,@Valid @RequestBody Send r){return delivery.send(a.id(),id,r.version());}
     @GetMapping("/proposals/{id}/history") public CommercialService.Page<CommercialService.Event> history(@AuthenticationPrincipal IdentityService.Account a,@PathVariable UUID id,@RequestParam(defaultValue="0") int page){return service.history(a.id(),id,page(page));}
     @GetMapping("/contracts") public CommercialService.Page<CommercialService.Contract> contracts(@AuthenticationPrincipal IdentityService.Account a,@RequestParam(defaultValue="0") int page){return service.contracts(a.id(),page(page));}

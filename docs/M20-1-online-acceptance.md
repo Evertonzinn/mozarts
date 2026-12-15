@@ -1,0 +1,15 @@
+# M20.1 — Aceite online e linguagem comercial
+
+Base M20. V9 adds hashed 256-bit random share tokens, an immutable acceptance record per revision and a durable mail notice state. The existing commercial event log supports an external actor; existing IAM notification feed receives a commercial acceptance event for active admins (30-day feed). No existing migration modified.
+
+## Flow
+- Enable in backend only. Issued and unexpired revisions can generate a PDF with a clickable "Revisar e aceitar proposta" button and a private link. Standard PDF remains available without a share link. Sending a new proposal through Resend embeds the button and link automatically when enabled. For a proposal already sent, generate a new PDF with acceptance and share manually; existing PDF files do not change.
+- Link opens /proposta/; token in URL fragment, removed from browser address after load, sent in JSON over same-origin API. No third-party JS or local storage. Viewing does not accept. Explicit name and consent required; POST with CSRF. Invalid, expired, cancelled, superseded or previously answered revision unavailable. Acceptance and notification enqueue atomic under same advisory lock as M20. Links may be issued up to 20 per revision; all invalidated when revision changes state. Only hashed token in DB, no token logged by application. Bearer link can be forwarded; typed name is self-declared, not proof of identity. Not a digital signature, OTP or legal nonrepudiation mechanism.
+- After acceptance, proposal status changes, history records name and timestamp, active admins get unread notification. Bell refreshed during active use every 30 seconds. Email notice uses existing MOZART_CRM_NOTIFY_TO and SMTP config; scheduler checks pending every 15 seconds, one at a time, persistent state. SMTP failure/ambiguous result marked UNCERTAIN (no automatic duplicate retry); stale SENDING marked UNCERTAIN after 10 minutes. No delivery webhook. Acceptance persists independently. Commercial screen translates historical technical mail events and status labels; logs retain technical details.
+- Public deployment must route /proposta/ and /api on same HTTPS domain; no local addresses in emails sent to real customers. Apply edge rate limits/body caps, prevent request body logging, disable email click tracking for these links, review privacy and security gates before enabling. Existing main and Bryan remain unchanged.
+
+## Local test
+Add to backend/.env:
+MOZART_PROPOSAL_ACCEPT_ENABLED=true
+MOZART_PROPOSAL_ACCEPT_URL=http://127.0.0.1:5173/proposta/
+Keep existing MOZART_CRM_NOTIFY_TO, MOZART_MAIL_ENABLED and secrets. Rebuild Compose (V9) and frontend. Use controlled recipient and Vite on 5173. Generate share PDF for an existing issued unexpired proposal, click button on same notebook, enter name and check consent, confirm. Verify status, history, bell, email. Repeat attempt must fail; revision supersession invalidates old link. Automated integration test disables SMTP. Production URL must be https://mozarts.com.br/proposta/ (www variant also allowed). No merge or deployment.

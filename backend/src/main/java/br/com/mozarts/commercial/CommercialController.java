@@ -33,6 +33,9 @@ public class CommercialController {
     public record Send(@NotNull @PositiveOrZero Long version){}
     public record ContractFields(@NotNull UUID proposalId,@NotBlank @Size(max=160) String title,@NotBlank @Size(max=5000) String terms,
         @NotNull LocalDate startOn,@NotNull LocalDate endOn){}
+    public record DraftDates(@NotNull LocalDate startOn,@NotNull LocalDate endOn){}
+    public record GeneratedContractFields(@NotNull UUID proposalId,@NotBlank @Size(max=160) String title,
+        @NotBlank @Size(max=5000) String clauses,@NotNull LocalDate startOn,@NotNull LocalDate endOn){}
     public record ContractState(@NotBlank @Size(max=16) String status,@NotBlank @Size(max=1000) String evidence,@NotNull @PositiveOrZero Long version){}
     public record Created(UUID id){}
     private int page(int p){if(p<0||p>10000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Página inválida.");return p;}
@@ -53,6 +56,14 @@ public class CommercialController {
     @PostMapping("/proposals/{id}/send") public ProposalDelivery.Result send(@AuthenticationPrincipal IdentityService.Account a,@PathVariable UUID id,@Valid @RequestBody Send r){return delivery.send(a.id(),id,r.version());}
     @GetMapping("/proposals/{id}/history") public CommercialService.Page<CommercialService.Event> history(@AuthenticationPrincipal IdentityService.Account a,@PathVariable UUID id,@RequestParam(defaultValue="0") int page){return service.history(a.id(),id,page(page));}
     @GetMapping("/contracts") public CommercialService.Page<CommercialService.Contract> contracts(@AuthenticationPrincipal IdentityService.Account a,@RequestParam(defaultValue="0") int page){return service.contracts(a.id(),page(page));}
+    @PostMapping("/proposals/{id}/contract-draft")
+    public ResponseEntity<ContractDraftGenerator.Draft> contractDraft(@AuthenticationPrincipal IdentityService.Account a,@PathVariable UUID id,@Valid @RequestBody DraftDates r){
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.contractDraft(a.id(),id,r));
+    }
+    @PostMapping("/contracts/generated") @ResponseStatus(HttpStatus.CREATED)
+    public Created generatedContract(@AuthenticationPrincipal IdentityService.Account a,@Valid @RequestBody GeneratedContractFields r){
+        return new Created(service.generatedContract(a.id(),r));
+    }
     @PostMapping("/contracts") @ResponseStatus(HttpStatus.CREATED) public Created contract(@AuthenticationPrincipal IdentityService.Account a,@Valid @RequestBody ContractFields r){return new Created(service.contract(a.id(),r));}
     @PostMapping("/contracts/{id}/state") @ResponseStatus(HttpStatus.NO_CONTENT) public void contractState(@AuthenticationPrincipal IdentityService.Account a,@PathVariable UUID id,@Valid @RequestBody ContractState r){service.contractState(a.id(),id,r);}
 }

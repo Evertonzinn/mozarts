@@ -95,9 +95,36 @@ function ProposalDetail({id,rev,refresh,onSelect,close,onContract}:{id:string;re
  {mode==='decision'&&<Form caption={'Confirmar: '+label(decision)} cancel={()=>setMode(null)} action={async f=>{await api('/commercial/proposals/'+id+'/decision',{status:decision,note:str(f,'note'),version:p.version});changed()}}><p className="muted com-wide">{decision==='ACCEPTED'?'Registre a evidência externa do aceite. Isto não equivale a assinatura eletrônica.':'Confirme a transição da proposta.'}</p><label className="com-wide">Observação / evidência<textarea name="note" maxLength={1000} required={decision!=='ISSUED'} rows={3}/></label></Form>}
  {mode==='share'&&<Form caption="Gerar PDF com aceite" cancel={()=>setMode(null)} action={async()=>{const r=await api<{url:string;pdfBase64:string}>('/commercial/proposals/'+id+'/share',{version:p.version});const bytes=Uint8Array.from(atob(r.pdfBase64),c=>c.charCodeAt(0));const objectUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=objectUrl;a.download='mozart-proposta-'+id+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);setNotice('PDF gerado com botão de aceite. Compartilhe apenas com o cliente.');changed()}}><p className="muted com-wide">O documento terá um link individual para o cliente revisar e confirmar sua decisão.</p></Form>}
  {mode==='send'&&<Form caption="Enviar proposta" cancel={()=>setMode(null)} action={async()=>{const result=await api<{status:string}>('/commercial/proposals/'+id+'/send',{version:p.version},60000);setNotice(result.status==='SUBMITTED'?'Proposta enviada. O recebimento ainda não foi confirmado.':'Não foi possível confirmar o envio. Verifique antes de reenviar.');changed()}}><p className="muted com-wide">O PDF será enviado para {p.customerEmail}. Verifique o destinatário e confirme. </p></Form>}
- {mode==='contract'&&<Form caption="Criar minuta de contrato" cancel={()=>setMode(null)} action={async f=>{await api('/commercial/contracts',{proposalId:id,title:str(f,'title'),terms:str(f,'terms'),startOn:str(f,'startOn'),endOn:str(f,'endOn')});onContract()}}><label className="com-wide">Título<input name="title" required maxLength={160} defaultValue={p.title}/></label><label>Início<input name="startOn" type="date" required defaultValue={today()}/></label><label>Vencimento<input name="endOn" type="date" required/></label><label className="com-wide">Termos contratuais<textarea name="terms" required maxLength={5000} rows={6} defaultValue={p.terms}/></label><p className="muted com-wide">Valor vinculado à proposta: {brl(p.total)}. Minuta para revisão jurídica, sem assinatura automática.</p></Form>}
+ {mode==='contract'&&<ContractDraftForm proposal={p} onDone={onContract} cancel={()=>setMode(null)}/>} 
  </section>{mode==='revision'&&<ProposalForm rev={rev} initial={d} onDone={onSelect} cancel={()=>setMode(null)}/>}
  <section className="panel"><h3>Histórico da revisão</h3><State state={history}/>{history.data?.items.map(e=><article key={e.id} className="com-event"><small>{new Date(e.occurredAt).toLocaleString('pt-BR')} · {e.actorName}</small><strong>{label(e.action)}</strong><p>{historyDetail(e)}</p></article>)}<Pager page={hp} more={!!history.data?.hasMore} setPage={setHp}/></section></>
+}
+type ContractDraft={header:string;clauses:string;maxClausesLength:number;scopeByReference:boolean};
+function ContractDraftForm({proposal:p,onDone,cancel}:{proposal:Proposal;onDone:()=>void;cancel:()=>void}){
+ const [draft,setDraft]=useState<ContractDraft|null>(null),[dates,setDates]=useState({startOn:today(),endOn:''}),[clauses,setClauses]=useState('');
+ return <section className="com-block com-draft">
+ <div className="com-heading"><h3>Minuta de contrato</h3><small>{draft?'2 de 2 · Revisão':'1 de 2 · Vigência'}</small></div>
+ <p className="muted">A identificação comercial é preenchida com os dados da proposta aceita. Escolha a vigência e revise as condições antes de salvar.</p>
+ <div className="com-draft-summary"><div><small>Cliente</small><strong>{p.customerName}</strong><span>{p.customerEmail}</span></div><div><small>Valor contratado</small><strong>{brl(p.total)}</strong><span>Revisão {p.revision}</span></div></div>
+ {!draft?<Form caption="Gerar termos automaticamente" cancel={cancel} action={async f=>{
+  const nextDates={startOn:str(f,'startOn'),endOn:str(f,'endOn')};
+  const result=await api<ContractDraft>('/commercial/proposals/'+p.id+'/contract-draft',nextDates);
+  setDates(nextDates);setClauses(result.clauses);setDraft(result);
+ }}>
+ <label>Início da vigência<input name="startOn" type="date" required defaultValue={dates.startOn}/></label>
+ <label>Fim da vigência<input name="endOn" type="date" required defaultValue={dates.endOn}/></label>
+ </Form>:<>
+ <div className="com-draft-preview"><small>Identificação comercial · preenchimento automático</small><p className="com-text">{draft.header}</p></div>
+ {draft.scopeByReference&&<p className="notice">O escopo completo consta na proposta aceita. Anexe essa revisão ao contrato antes de formalizar.</p>}
+ <Form caption="Salvar minuta de contrato" cancel={cancel} action={async f=>{
+  await api('/commercial/contracts/generated',{proposalId:p.id,title:str(f,'title'),clauses,...dates});onDone();
+ }}>
+ <label className="com-wide">Título<input name="title" required maxLength={160} defaultValue={p.title}/></label>
+ <label className="com-wide">Cláusulas contratuais<textarea name="clauses" required maxLength={draft.maxClausesLength} rows={18} value={clauses} onChange={e=>setClauses(e.target.value)}/><small>{clauses.length.toLocaleString('pt-BR')} / {draft.maxClausesLength.toLocaleString('pt-BR')} caracteres</small></label>
+ <p className="muted com-wide">Revise a identificação jurídica das partes, as condições de pagamento e as cláusulas específicas. O texto é uma minuta editável, não uma assinatura ou contrato já formalizado.</p>
+ <div className="com-wide"><button className="secondary" type="button" onClick={()=>{setDraft(null);setClauses('')}}>Descartar texto e alterar vigência</button></div>
+ </Form></>}
+ </section>
 }
 function Contracts({rev,refresh}:{rev:number;refresh:()=>void}){
  const [page,setPage]=useState(0),[selected,setSelected]=useState<Contract|null>(null);

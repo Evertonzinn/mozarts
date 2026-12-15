@@ -139,13 +139,34 @@ public class CommercialService {
             r.getString("title"),r.getString("terms"),r.getBigDecimal("amount"),r.getObject("start_on",LocalDate.class),r.getObject("end_on",LocalDate.class),
             r.getString("status"),r.getString("evidence"),r.getLong("version"));}
     public Page<Contract> contracts(UUID actor,int p){admin(actor,false);return page(db.query("select * from mozart.com_contract order by created_at desc,id desc limit 51 offset ?",(r,n)->contractRow(r),p*50));}
+    private void checkContractProposal(Proposal p,LocalDate start,LocalDate end){
+        if(end.isBefore(start)||start.getYear()<1900||end.getYear()>9999)
+            throw error(HttpStatus.BAD_REQUEST,"Informe um período de vigência válido.");
+        if(!p.status().equals("ACCEPTED")||exists("select exists(select 1 from mozart.com_contract where proposal_id=?)",p.id()))
+            throw error(HttpStatus.CONFLICT,"A proposta deve estar aceita e ainda não possuir contrato.");
+    }
+    public ContractDraftGenerator.Draft contractDraft(UUID actor,UUID id,DraftDates dates){
+        admin(actor,false);Detail d=detail(id);
+        checkContractProposal(d.proposal(),dates.startOn(),dates.endOn());
+        return ContractDraftGenerator.generate(d,dates.startOn(),dates.endOn());
+    }
+    @Transactional public UUID generatedContract(UUID actor,GeneratedContractFields f){
+        admin(actor,true);Detail d=detail(f.proposalId());
+        checkContractProposal(d.proposal(),f.startOn(),f.endOn());
+        var draft=ContractDraftGenerator.generate(d,f.startOn(),f.endOn());
+        String terms=ContractDraftGenerator.combine(draft,f.clauses());
+        return persistContract(actor,d.proposal(),f.title(),terms,f.startOn(),f.endOn());
+    }
     @Transactional public UUID contract(UUID actor,ContractFields f){
         admin(actor,true);Proposal p=proposal(f.proposalId());
         if(!p.status().equals("ACCEPTED")||f.endOn().isBefore(f.startOn())||exists("select exists(select 1 from mozart.com_contract where proposal_id=?)",p.id()))
             throw error(HttpStatus.CONFLICT,"Exige proposta aceita, datas válidas e ausência de contrato anterior.");
+        return persistContract(actor,p,f.title(),f.terms(),f.startOn(),f.endOn());
+    }
+    private UUID persistContract(UUID actor,Proposal p,String title,String terms,LocalDate start,LocalDate end){
         UUID id=UUID.randomUUID();
         db.update("insert into mozart.com_contract(id,proposal_id,customer_id,title,terms,amount,start_on,end_on) values (?,?,?,?,?,?,?,?)",
-            id,p.id(),p.customerId(),f.title().strip(),f.terms().strip(),p.total(),f.startOn(),f.endOn());
+            id,p.id(),p.customerId(),title.strip(),terms.strip(),p.total(),start,end);
         event(actor,p.id(),"CONTRACT_CREATED","Contrato "+id);return id;
     }
     @Transactional public void contractState(UUID actor,UUID id,ContractState f){

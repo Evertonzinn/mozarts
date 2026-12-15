@@ -71,13 +71,26 @@ class CommercialIntegrationTest {
   assertThat(post(admin,path2+"/send","{\"version\":1}").statusCode()).isEqualTo(503);
   assertThat(post(admin,path2+"/decision","{\"status\":\"ACCEPTED\",\"note\":\"\",\"version\":1}").statusCode()).isEqualTo(409);
   assertThat(post(admin,path2+"/decision","{\"status\":\"ACCEPTED\",\"note\":\"Synthetic external acceptance\",\"version\":1}").statusCode()).isEqualTo(204);
+  String dates="{\"startOn\":\""+valid+"\",\"endOn\":\""+valid.plusDays(30)+"\"}";
+  String draftPath=path2+"/contract-draft";
+  assertThat(post(staff,draftPath,dates).statusCode()).isEqualTo(403);
+  assertThat(post(anon,draftPath,dates).statusCode()).isEqualTo(403);
+  assertThat(post(admin,path+"/contract-draft",dates).statusCode()).isEqualTo(409);
+  assertThat(post(admin,draftPath,dates.replace(valid.plusDays(30).toString(),valid.minusDays(1).toString())).statusCode()).isEqualTo(400);
+  var draft=post(admin,draftPath,dates);assertThat(draft.statusCode()).isEqualTo(200);
+  assertThat(draft.body()).contains("Cliente sintético",customer+"@example.invalid","R$ 300,00","Identidade visual","Condições e escopo","maxClausesLength");
+  assertThat(db.queryForObject("select count(*) from mozart.com_contract where proposal_id=?",Long.class,UUID.fromString(id2))).isZero();
   String contract="""
-   {"proposalId":"%s","title":"Contrato de teste","terms":"Escopo de teste","startOn":"%s","endOn":"%s"}
+   {"proposalId":"%s","title":"Contrato de teste","clauses":"Cláusula revisada pelo operador","startOn":"%s","endOn":"%s"}
    """.formatted(id2,valid,valid.plusDays(30));
-  var c=post(admin,"commercial/contracts",contract);assertThat(c.statusCode()).isEqualTo(201);
-  assertThat(post(admin,"commercial/contracts",contract).statusCode()).isEqualTo(409);
+  assertThat(post(staff,"commercial/contracts/generated",contract).statusCode()).isEqualTo(403);
+  assertThat(post(admin,"commercial/contracts/generated",contract.replace("Cláusula revisada pelo operador","a".repeat(5000))).statusCode()).isEqualTo(400);
+  var c=post(admin,"commercial/contracts/generated",contract);assertThat(c.statusCode()).isEqualTo(201);
+  assertThat(post(admin,"commercial/contracts/generated",contract).statusCode()).isEqualTo(409);
+  assertThat(post(admin,draftPath,dates).statusCode()).isEqualTo(409);
   String cid=field(c.body(),"id");
   assertThat(db.queryForObject("select amount from mozart.com_contract where id=?",BigDecimal.class,UUID.fromString(cid))).isEqualByComparingTo("300.00");
+  assertThat(db.queryForObject("select terms from mozart.com_contract where id=?",String.class,UUID.fromString(cid))).contains("Cliente sintético",customer+"@example.invalid","R$ 300,00","Cláusula revisada pelo operador",id2);
   assertThat(post(admin,"commercial/contracts/"+cid+"/state","{\"status\":\"ACTIVE\",\"evidence\":\"External signed document reference\",\"version\":0}").statusCode()).isEqualTo(204);
   assertThat(get(admin,path2+"/history").body()).contains("CONTRACT_ACTIVE","ACCEPTED");
  }

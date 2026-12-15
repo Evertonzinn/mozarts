@@ -6,3 +6,11 @@
 .com-line{display:grid;grid-template-columns:minmax(110px,1fr) 90px minmax(125px,1fr) auto;gap:8px;align-items:end;border-top:1px solid #c5a46d30;padding:12px 0}.com-line strong{align-self:center;overflow-wrap:anywhere}.com-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.com-totals>div{display:grid;gap:8px;border:1px solid #c5a46d30;background:#0b251c;border-radius:10px;padding:14px}.com-totals strong{font:1.35rem Georgia,serif;color:#ead4aa;overflow-wrap:anywhere}
 .com-table{overflow:auto;margin:18px 0}.com-table table{width:100%;border-collapse:collapse;min-width:340px}.com-table th,.com-table td{padding:12px;text-align:left;border-bottom:1px solid #c5a46d30}.com-table th{color:#d5b780;font-size:.8rem}.com-text{white-space:pre-wrap;overflow-wrap:anywhere}.com-event{border-top:1px solid #c5a46d30;padding:13px 0}.com-event strong{display:block;margin:5px 0}.com-event p{overflow-wrap:anywhere}
 @media(max-width:700px){.com-form fieldset,.com-totals{grid-template-columns:1fr}.com-line{grid-template-columns:1fr 1fr}.com-line strong{grid-column:1/-1}.com-tabs button{padding:10px}}
+
+/* M21.2 — contract draft, scoped to the commercial workspace. */
+.com-draft-summary{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin:16px 0}
+.com-draft-summary>div,.com-draft-preview{display:grid;gap:6px;min-width:0;padding:16px;border:1px solid #c5a46d24;border-radius:16px;background:#0c251c;overflow-wrap:anywhere}
+.com-draft-summary strong{color:#ead4aa;font-size:1.15rem}.com-draft-summary span{font-size:.78rem;color:var(--muted)}
+.com-draft-preview{margin:16px 0}.com-draft-preview p{margin:4px 0;font-size:.88rem;line-height:1.65}
+.com-draft textarea{line-height:1.6;min-height:260px;resize:vertical}.com-draft label small{font-weight:400;color:var(--muted)}
+@media(max-width:560px){.com-draft-summary{grid-template-columns:minmax(0,1fr)}.com-draft textarea{min-height:220px}}

@@ -1,0 +1,87 @@
+name: mozarts-production
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mozart
+      POSTGRES_USER: mozart_bootstrap
+      POSTGRES_PASSWORD: ${MOZART_BOOTSTRAP_PASSWORD:?Set MOZART_BOOTSTRAP_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      MOZART_DB_PASSWORD: ${MOZART_DB_PASSWORD:?Set MOZART_DB_PASSWORD}
+      MOZART_MIGRATION_PASSWORD: ${MOZART_MIGRATION_PASSWORD:?Set MOZART_MIGRATION_PASSWORD}
+    volumes:
+      - type: bind
+        source: ${MOZART_PGDATA_DIR:?Set MOZART_PGDATA_DIR}
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+      - ./docker/postgres/01-roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U mozart_bootstrap -d mozart"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  api:
+    image: mozarts-production-api:${MOZART_RELEASE:?Set MOZART_RELEASE}
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_FLYWAY_ENABLED: "false"
+      MOZART_DB_URL: jdbc:postgresql://db:5432/mozart
+      MOZART_DB_USER: mozart_runtime
+      MOZART_DB_PASSWORD: ${MOZART_DB_PASSWORD:?Set MOZART_DB_PASSWORD}
+      MOZART_MAIL_ENABLED: ${MOZART_MAIL_ENABLED:-false}
+      MOZART_MAIL_API_KEY: ${MOZART_MAIL_API_KEY:-}
+      MOZART_MAIL_FROM: ${MOZART_MAIL_FROM:-no-reply@mozarts.com.br}
+      MOZART_CRM_PUBLIC_ENABLED: ${MOZART_CRM_PUBLIC_ENABLED:-false}
+      MOZART_CRM_NOTIFY_TO: ${MOZART_CRM_NOTIFY_TO:-}
+      MOZART_PROPOSAL_ACCEPT_ENABLED: ${MOZART_PROPOSAL_ACCEPT_ENABLED:-false}
+      MOZART_PROPOSAL_ACCEPT_URL: https://mozarts.com.br/proposta/
+    ports:
+      - "127.0.0.1:${MOZART_PROD_API_PORT:?Set MOZART_PROD_API_PORT}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [private]
+    logging: *logs
+  migrate:
+    profiles: [maintenance]
+    image: mozarts-production-api:${MOZART_RELEASE:?Set MOZART_RELEASE}
+    pull_policy: never
+    environment:
+      MOZART_MIGRATION_ONLY: "true"
+      MOZART_DB_URL: jdbc:postgresql://db:5432/mozart
+      MOZART_MIGRATION_USER: mozart_migration
+      MOZART_MIGRATION_PASSWORD: ${MOZART_MIGRATION_PASSWORD:?Set MOZART_MIGRATION_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [private]
+    logging: *logs
+networks:
+  private:
+    driver: bridge

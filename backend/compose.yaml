@@ -1,0 +1,64 @@
+name: mozarts-m15
+x-app-env: &app-env
+  SPRING_PROFILES_ACTIVE: local
+  MOZART_DB_URL: jdbc:postgresql://db:5432/mozart
+  MOZART_DB_USER: mozart_runtime
+  MOZART_DB_PASSWORD: ${MOZART_DB_PASSWORD:?Set MOZART_DB_PASSWORD}
+  MOZART_MIGRATION_USER: mozart_migration
+  MOZART_MIGRATION_PASSWORD: ${MOZART_MIGRATION_PASSWORD:?Set MOZART_MIGRATION_PASSWORD}
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: mozart
+      POSTGRES_USER: mozart_bootstrap
+      POSTGRES_PASSWORD: ${MOZART_BOOTSTRAP_PASSWORD:?Set MOZART_BOOTSTRAP_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      MOZART_DB_PASSWORD: ${MOZART_DB_PASSWORD:?Set MOZART_DB_PASSWORD}
+      MOZART_MIGRATION_PASSWORD: ${MOZART_MIGRATION_PASSWORD:?Set MOZART_MIGRATION_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/01-roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U mozart_bootstrap -d mozart"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+  api:
+    build:
+      context: .
+      target: runtime
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${MOZART_LOCAL_API_PORT:-18081}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [private]
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: build
+    environment: *app-env
+    command: ["mvn", "-B", "-ntp", "verify"]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [private]
+volumes:
+  pgdata:
+networks:
+  private:
+    driver: bridge

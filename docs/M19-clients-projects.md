@@ -1,0 +1,18 @@
+# M19 — Clients & Project Management
+
+Base M18. Migration V7 extends crm_customer (no replacement or deletion), adds ops_project, ops_task, ops_deliverable and append-only ops_event. All existing CRM conversions retain their IDs, e-mails and linked leads.
+
+## Scope
+- Central de clientes, busca paginada por nome, marca ou e-mail; cadastro manual e complementação PF/PJ (documento opcional, formato normalizado, unicidade, telefone, endereço, cidade, UF e CEP). E-mail é imutável nesta etapa para não quebrar a deduplicação do CRM. Não há consulta fiscal nem validação de dígitos verificadores.
+- Carteira paginada, filtro por status, múltiplos projetos por cliente, escopo, prioridade, responsável, datas de início/fim. Tarefas por projeto com responsável, prazo dentro do cronograma, prioridade e quadro Kanban. Movimentação por formulário; não há drag-and-drop.
+- Entregas por link HTTPS, sem upload ou requisição do servidor ao endereço. Uma versão pendente por tarefa; revisão administrativa com motivo obrigatório de rejeição. Nova submissão cria outra versão e preserva anteriores. Um administrador pode revisar material próprio nesta fase. Links devem apontar para armazenamento com controle de acesso, sem segredos.
+- Staff enxerga os projetos pelos quais é responsável ou em que possui tarefa atribuída, incluindo tarefas e entregas compartilhadas com a equipe do projeto; só altera status e envia material de suas próprias tarefas. Não consulta cadastro pessoal/fiscal de clientes nem atribui pessoas. ADMIN gerencia cadastro, projetos, tarefas, revisões e conclusão. Conclusão da tarefa exige ausência de revisão pendente e última versão aprovada quando houver entregas; sem entregas é permitido concluir tarefa. Projeto concluído exige todas as tarefas concluídas. Projeto encerrado/cancelado não recebe mutações, sem reabertura nesta versão.
+- Indicadores reais, escopo conforme conta; vencimento por data de São Paulo; cronograma início/fim e prazos (não é Gantt de dependências). Histórico operacional por cliente/projeto, separado do log IAM; registra ator, ação, referência e data. Clientes oriundos da M18 não possuem evento de criação M19 retroativo.
+- RBAC no backend, transações, locks de escrita M19, snapshot de leitura, versão otimista, constraints e grants mínimos. APIs same-origin, CSRF, sem dependências novas ou secrets frontend. Nenhuma alteração no institucional ou SMTP.
+
+## Homologação
+Preserve backend/.env e o volume. Fetch feature/mozart-m19-clients-projects, execute sudo docker compose up -d --build --wait em backend (V7 automática), depois npm run build na raiz e npx --no-install vite --host 127.0.0.1. Abra /acesso/, converta lead existente ou crie cliente sintético, crie projeto, tarefa atribuída, envie link de teste, aprove/rejeite, conclua e confira indicadores e histórico. Teste com colaborador e outra conta sem atribuição.
+Integração isolada: TEST_PROJECT="mozarts-m19-test-$(date +%s)"; sudo docker compose -p "$TEST_PROJECT" --profile test run --rm test; sudo docker compose -p "$TEST_PROJECT" down. Não use dados reais na suíte.
+
+## Limites e segurança
+Sem portal cliente, contrato, cobrança, anexos reais, automação de tarefas, timesheet ou política completa de retenção/LGPD. Dados fiscais opcionais restritos aos admins; não registrar tokens em links ou dados sensíveis em descrições. Antes de produção: hardening, MFA, backups/restauração, retenção, revisão de permissões, limites de payload e credenciais de migration segregadas. Rollback não deve excluir volumes, limpar Flyway ou reverter V7 manualmente: utilizar correção compatível ou backup verificado em ambiente isolado. Sem merge ou deploy no Bryan.

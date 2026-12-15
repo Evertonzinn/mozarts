@@ -23,6 +23,20 @@ spring:
     create-schemas: false
     clean-disabled: true
     validate-on-migrate: true
+  mail:
+    host: smtp.resend.com
+    port: 587
+    username: resend
+    password: ${MOZART_MAIL_API_KEY:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.ssl.checkserveridentity: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+      mail.debug: false
   mvc:
     problemdetails:
       enabled: true
@@ -47,7 +61,14 @@ management:
   health:
     db:
       enabled: true
+    mail:
+      enabled: false
 logging:
   structured:
     format:
       console: logstash
+
+mozart:
+  mail:
+    enabled: ${MOZART_MAIL_ENABLED:false}
+    from: ${MOZART_MAIL_FROM:no-reply@mozarts.com.br}

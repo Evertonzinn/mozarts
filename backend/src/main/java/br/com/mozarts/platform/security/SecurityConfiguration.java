@@ -32,7 +32,8 @@ public class SecurityConfiguration {
         return http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/api/v1/status", "/api/actuator/health", "/api/v1/auth/csrf").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/accept-invite").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/accept-invite",
+                    "/api/v1/auth/password/forgot", "/api/v1/auth/password/reset").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/iam/accounts", "/api/v1/iam/invitations").hasAuthority("iam:read")
                 .requestMatchers(HttpMethod.POST, "/api/v1/iam/invitations", "/api/v1/iam/invitations/*/cancel",
                     "/api/v1/iam/accounts/*/state", "/api/v1/iam/accounts/*/revoke-sessions").hasAuthority("iam:manage")

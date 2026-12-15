@@ -29,7 +29,11 @@ services:
     build:
       context: .
       target: runtime
-    environment: *app-env
+    environment:
+      <<: *app-env
+      MOZART_MAIL_ENABLED: ${MOZART_MAIL_ENABLED:-false}
+      MOZART_MAIL_API_KEY: ${MOZART_MAIL_API_KEY:-}
+      MOZART_MAIL_FROM: ${MOZART_MAIL_FROM:-no-reply@mozarts.com.br}
     ports:
       - "127.0.0.1:${MOZART_LOCAL_API_PORT:-18081}:8080"
     depends_on:

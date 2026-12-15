@@ -131,6 +131,7 @@ public class IdentityAdministrationService {
         if(!active) {
             db.update("delete from mozart.iam_session where account_id=?",id);
             db.update("delete from mozart.iam_invitation where issued_by=?",id);
+            db.update("delete from mozart.iam_password_reset where account_id=?",id);
         }
         event(actor,id,active?"ENABLE":"DISABLE");
     }

@@ -11,7 +11,12 @@ function App(){
   const [ready,setReady]=useState(false);
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
-  const [accept,setAccept]=useState(false);
+  const [mode,setMode]=useState<'login'|'invite'|'forgot'|'reset'>('login');
+  const accept=mode==='invite';
+  const forgot=mode==='forgot';
+  const reset=mode==='reset';
+  const newPassword=accept||reset;
+  function changeMode(next:typeof mode){setMode(next);setError('');setNotice('');}
   const [notice,setNotice]=useState('');
   const [attempt,setAttempt]=useState(0);
   useEffect(()=>{
@@ -25,10 +30,17 @@ function App(){
     const form=e.currentTarget;const data=new FormData(form);
     try{
       const password=String(data.get('password')??'');
-      if(accept){
+      if(forgot){
+        const result=await api<{message:string}>('/auth/password/forgot',{email:data.get('email')});
+        form.reset();setMode('reset');setNotice(result.message);
+      }else if(reset){
+        if(password!==data.get('confirm'))throw new ApiError(400,'As senhas não coincidem.');
+        await api<void>('/auth/password/reset',{code:String(data.get('code')??'').trim(),password});
+        form.reset();setMode('login');setNotice('Senha redefinida. Entre com a nova senha.');
+      }else if(accept){
         if(password!==data.get('confirm'))throw new ApiError(400,'As senhas não coincidem.');
         await api<void>('/auth/accept-invite',{code:String(data.get('code')??'').trim(),password});
-        form.reset();setAccept(false);setNotice('Convite aceito. Entre com seu e-mail e sua senha.');
+        form.reset();setMode('login');setNotice('Convite aceito. Entre com seu e-mail e sua senha.');
       }else{
         const a=await api<Account>('/auth/login',{email:data.get('email'),password});
         form.reset();setAccount(a);
@@ -52,15 +64,17 @@ function App(){
   </div>;
   return <main className="login">
     <section className="brand-side"><Brand/><div className="intro"><p className="kicker">ESPAÇO INTERNO / MOZART</p><h1>Estratégia que se transforma em <em>resultado.</em></h1><p>O ambiente de trabalho da nossa agência.</p></div><span className="side-foot">DESENVOLVIDO POR ONE WORLD SOFTWARE</span></section>
-    <section className="login-side"><div className="login-card"><p className="kicker">ACESSO RESTRITO</p><h2>{accept?'Ative seu acesso':'Bem-vindo à MozArt.'}</h2><p className="muted">{accept?'Use o código recebido de um administrador.':'Entre com as credenciais da sua conta.'}</p>
-      <form onSubmit={submit} key={String(accept)}>
-        {accept?<label>Código do convite<input name="code" required minLength={43} maxLength={43} autoComplete="off"/></label>:<label>E-mail<input name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nome@empresa.com.br"/></label>}
-        <label>Senha<input name="password" type="password" autoComplete={accept?'new-password':'current-password'} required minLength={accept?14:1} maxLength={72}/></label>
-        {accept&&<label>Confirme sua senha<input name="confirm" type="password" autoComplete="new-password" required minLength={14} maxLength={72}/></label>}
+    <section className="login-side"><div className="login-card"><p className="kicker">ACESSO RESTRITO</p><h2>{forgot?'Recupere seu acesso':reset?'Defina uma nova senha':accept?'Ative seu acesso':'Bem-vindo à MozArt.'}</h2><p className="muted">{forgot?'Informe o e-mail da sua conta.':reset?'Use o código recebido por e-mail.':accept?'Use o código recebido de um administrador.':'Entre com as credenciais da sua conta.'}</p>
+      <form onSubmit={submit} key={mode}>
+        {newPassword?<label>{reset?'Código de recuperação':'Código do convite'}<input name="code" required minLength={43} maxLength={43} autoComplete="off"/></label>:<label>E-mail<input name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nome@empresa.com.br"/></label>}
+        {!forgot&&<label>{newPassword?'Nova senha':'Senha'}<input name="password" type="password" autoComplete={newPassword?'new-password':'current-password'} required minLength={newPassword?14:1} maxLength={72}/></label>}
+        {newPassword&&<label>Confirme sua senha<input name="confirm" type="password" autoComplete="new-password" required minLength={14} maxLength={72}/></label>}
         {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}
-        <button className="primary" disabled={busy}>{busy?'Processando…':accept?'Ativar conta':'Entrar no ambiente'} <span aria-hidden="true">→</span></button>
+        <button className="primary" disabled={busy}>{busy?'Processando…':forgot?'Enviar instruções':reset?'Redefinir senha':accept?'Ativar conta':'Entrar no ambiente'} <span aria-hidden="true">→</span></button>
       </form>
-      <button className="text-button" disabled={busy} onClick={()=>{setAccept(!accept);setError('');setNotice('')}}>{accept?'Voltar ao login':'Recebi um convite'}</button>
+      {mode==='login'?<><button className="text-button" disabled={busy} onClick={()=>changeMode('forgot')}>Esqueci minha senha</button><button className="text-button" disabled={busy} onClick={()=>changeMode('invite')}>Recebi um convite</button></>:<button className="text-button" disabled={busy} onClick={()=>changeMode('login')}>Voltar ao login</button>}
+      {forgot&&<button className="text-button" disabled={busy} onClick={()=>changeMode('reset')}>Já tenho um código</button>}
+      {reset&&<button className="text-button" disabled={busy} onClick={()=>changeMode('forgot')}>Solicitar novo código</button>}
       {error&&<button className="text-button" onClick={()=>setAttempt(v=>v+1)} disabled={busy}>Verificar sessão novamente</button>}
       <a className="back" href="/">← Voltar ao institucional</a>
     </div></section>

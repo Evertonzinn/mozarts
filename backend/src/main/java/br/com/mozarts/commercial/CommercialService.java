@@ -156,6 +156,7 @@ public class CommercialService {
             case "CANCELLED" -> List.of("DRAFT","ACTIVE").contains(c.status());
             default -> false;};
         if(!allowed||f.evidence().isBlank())throw error(HttpStatus.CONFLICT,"Transição inválida ou evidência ausente.");
+        if(f.status().equals("CANCELLED")&&exists("select exists(select 1 from mozart.fin_entry where contract_id=? and state='OPEN')",id))throw error(HttpStatus.CONFLICT,"Resolva as parcelas em aberto no Financeiro antes de cancelar o contrato.");
         db.update("update mozart.com_contract set status=?,evidence=?,version=version+1 where id=?",f.status(),f.evidence().strip(),id);
         event(actor,c.proposalId(),"CONTRACT_"+f.status(),f.evidence().strip());
     }

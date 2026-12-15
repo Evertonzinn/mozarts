@@ -49,6 +49,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.POST, "/api/v1/ops/projects", "/api/v1/ops/projects/*/update", "/api/v1/ops/projects/*/tasks", "/api/v1/ops/tasks/*/update").hasAuthority("projects:manage")
                 .requestMatchers(HttpMethod.POST, "/api/v1/ops/tasks/*/status", "/api/v1/ops/tasks/*/deliverables").hasAuthority("tasks:work")
                 .requestMatchers(HttpMethod.POST, "/api/v1/ops/deliverables/*/review").hasAuthority("deliverables:review")
+                .requestMatchers(HttpMethod.GET, "/api/v1/commercial/catalog", "/api/v1/commercial/proposals", "/api/v1/commercial/proposals/*", "/api/v1/commercial/proposals/*/pdf", "/api/v1/commercial/proposals/*/history", "/api/v1/commercial/contracts").hasAuthority("commercial:manage")
+                .requestMatchers(HttpMethod.POST, "/api/v1/commercial/catalog", "/api/v1/commercial/catalog/*/update", "/api/v1/commercial/proposals", "/api/v1/commercial/proposals/*/revision", "/api/v1/commercial/proposals/*/decision", "/api/v1/commercial/proposals/*/send", "/api/v1/commercial/contracts", "/api/v1/commercial/contracts/*/state").hasAuthority("commercial:manage")
                 .requestMatchers(HttpMethod.GET, "/api/v1/workspace/capabilities").hasAuthority("workspace:read")
                 .requestMatchers(HttpMethod.GET, "/api/v1/workspace/dashboard").hasAuthority("dashboard:read")
                 .requestMatchers(HttpMethod.GET, "/api/v1/workspace/settings").hasAuthority("settings:read")

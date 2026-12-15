@@ -6,9 +6,9 @@ export type Page<T> = { items:T[]; hasMore:boolean };
 export class ApiError extends Error {
   constructor(public readonly status:number, message:string) { super(message); }
 }
-export async function api<T>(path:string, body?:object):Promise<T> {
+export async function api<T>(path:string, body?:object, timeoutMs=15000):Promise<T> {
   const base='/api/v1';
-  const options:RequestInit={ credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}, signal:AbortSignal.timeout(15000) };
+  const options:RequestInit={ credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}, signal:AbortSignal.timeout(timeoutMs) };
   if(body!==undefined) {
     const csrfResponse=await fetch(base+'/auth/csrf', {credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000)});
     if(!csrfResponse.ok) throw new ApiError(csrfResponse.status,'Não foi possível iniciar a operação com segurança.');

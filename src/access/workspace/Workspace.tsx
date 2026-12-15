@@ -3,15 +3,17 @@ import { api, ApiError, message, type Account, type Page } from '../api';
 import './workspace.css';
 import { Crm } from './Crm';
 import { Operations } from './Operations';
+import { Commercial } from './Commercial';
 
 type Dashboard={activeAccounts:number;inactiveAccounts:number;activeAdmins:number;pendingInvitations:number;activeSessions:number;successfulLogins24h:number;failedLogins24h:number;passwordResets24h:number};
 type Settings={displayName:string;contactEmail:string;contactPhone:string;version:number;updatedAt:string};
 type Audit={id:string;category:string;action:string;actorId:string|null;actorName:string|null;subjectId:string|null;occurredAt:string};
 type Notification={id:string;action:string;occurredAt:string;read:boolean};
 type Notifications={items:Notification[];unread:number;hasMore:boolean};
-type Section='home'|'crm'|'operations'|'team'|'notifications'|'settings'|'audit'|'profile';
+type Section='home'|'commercial'|'crm'|'operations'|'team'|'notifications'|'settings'|'audit'|'profile';
 const paths:Record<string,ReactNode>={
   operations:<><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M8 6V3h8v3M3 12h18m-11 0v3h4v-3"/></>,
+  commercial:<><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></>,
   crm:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M5 8h2m4 4h2m4-4h2"/></>,
   home:<><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/></>,
   team:<><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></>,
@@ -30,13 +32,13 @@ function Icon({name}:{name:string}){return <svg viewBox="0 0 24 24" fill="none" 
 const labels:Record<string,string>={BOOTSTRAP:'Administrador inicial criado',LOGIN_OK:'Login realizado',LOGIN_FAILED:'Falha de autenticação',LOGIN_LIMITED:'Tentativas limitadas',LOGOUT:'Sessão encerrada',RESET_ISSUED:'Recuperação de senha solicitada',RESET_COMPLETED:'Senha redefinida',PROFILE_UPDATED:'Perfil atualizado',INVITE:'Convite emitido',ACCEPT_INVITE:'Convite aceito',CANCEL_INVITE:'Convite cancelado',ENABLE:'Conta reativada',DISABLE:'Conta inativada',REVOKE_SESSIONS:'Sessões revogadas',SETTINGS_UPDATED:'Configurações alteradas'};
 const eventLabel=(key:string)=>labels[key]??key;
 const format=(value:string)=>new Date(value).toLocaleString('pt-BR');
-const planned=[['Propostas & contratos','M20'],['Financeiro','M21'],['Portal do cliente','M22'],['Conteúdo & portfólio','M23'],['Inteligência comercial','M24']];
+const planned=[['Financeiro','M21'],['Portal do cliente','M22'],['Conteúdo & portfólio','M23'],['Inteligência comercial','M24']];
 const sections:{id:Section;title:string;permission:string}[]=[
-  {id:'home',title:'Visão geral',permission:'workspace:read'},{id:'crm',title:'CRM & oportunidades',permission:'crm:read'},{id:'operations',title:'Clientes & projetos',permission:'projects:read'},{id:'team',title:'Equipe & acessos',permission:'iam:read'},
+  {id:'home',title:'Visão geral',permission:'workspace:read'},{id:'crm',title:'CRM & oportunidades',permission:'crm:read'},{id:'operations',title:'Clientes & projetos',permission:'projects:read'},{id:'commercial',title:'Propostas & contratos',permission:'commercial:manage'},{id:'team',title:'Equipe & acessos',permission:'iam:read'},
   {id:'notifications',title:'Notificações',permission:'notification:read'},{id:'audit',title:'Auditoria',permission:'audit:read'},
   {id:'settings',title:'Configurações',permission:'settings:read'},{id:'profile',title:'Meu perfil',permission:'profile:manage'}
 ];
-const permissionLabels:Record<string,string>={'clients:manage':'Gerenciar cadastro de clientes','projects:read':'Consultar projetos autorizados','projects:manage':'Gerenciar projetos e atribuições','tasks:work':'Executar tarefas próprias','deliverables:review':'Revisar entregas','crm:read':'Consultar oportunidades autorizadas','crm:manage':'Gerenciar oportunidades autorizadas','crm:assign':'Atribuir responsáveis','crm:convert':'Converter em cliente','workspace:read':'Acessar painel','profile:manage':'Gerenciar próprio perfil','notification:read':'Ler notificações próprias','notification:manage':'Marcar notificações próprias','dashboard:read':'Consultar indicadores executivos','iam:read':'Consultar equipe','iam:manage':'Gerenciar equipe e convites','settings:read':'Consultar configurações','settings:manage':'Alterar configurações','audit:read':'Consultar auditoria'};
+const permissionLabels:Record<string,string>={'commercial:manage':'Gerenciar propostas e contratos','clients:manage':'Gerenciar cadastro de clientes','projects:read':'Consultar projetos autorizados','projects:manage':'Gerenciar projetos e atribuições','tasks:work':'Executar tarefas próprias','deliverables:review':'Revisar entregas','crm:read':'Consultar oportunidades autorizadas','crm:manage':'Gerenciar oportunidades autorizadas','crm:assign':'Atribuir responsáveis','crm:convert':'Converter em cliente','workspace:read':'Acessar painel','profile:manage':'Gerenciar próprio perfil','notification:read':'Ler notificações próprias','notification:manage':'Marcar notificações próprias','dashboard:read':'Consultar indicadores executivos','iam:read':'Consultar equipe','iam:manage':'Gerenciar equipe e convites','settings:read':'Consultar configurações','settings:manage':'Alterar configurações','audit:read':'Consultar auditoria'};
 function useResource<T>(path:string|null, revision:number){
   const [state,setState]=useState<{data:T|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
   useEffect(()=>{let live=true;setState({data:null,error:'',loading:!!path});
@@ -87,12 +89,13 @@ export function Workspace({account,busy,error,onAccount,onLogout,onExpired,team}
         {current==='home'&&<Overview account={account} executive={allowed('dashboard:read')} navigate={navigate}/>}
         {current==='crm'&&<Crm account={account} canAssign={allowed('crm:assign')} canConvert={allowed('crm:convert')}/>}
         {current==='operations'&&<Operations account={account} canManage={allowed('projects:manage')} canClients={allowed('clients:manage')} canReview={allowed('deliverables:review')}/>}
+        {current==='commercial'&&<Commercial/>}
         {current==='team'&&team}
         {current==='notifications'&&<NotificationCenter onChange={()=>setBellRev(v=>v+1)}/>}
         {current==='settings'&&<SettingsPanel editable={allowed('settings:manage')}/>}
         {current==='audit'&&<AuditPanel/>}
         {current==='profile'&&<Profile account={account} permissions={permissions} onAccount={a=>{onAccount(a);setBellRev(v=>v+1)}}/>}
-      </main><footer className="ws-footer"><span>© {new Date().getFullYear()} MozArt</span><span>Desenvolvido por One World Software</span><span>M19 · Workspace</span></footer>
+      </main><footer className="ws-footer"><span>© {new Date().getFullYear()} MozArt</span><span>Desenvolvido por One World Software</span><span>M20 · Workspace</span></footer>
     </div>
   </div>
 }

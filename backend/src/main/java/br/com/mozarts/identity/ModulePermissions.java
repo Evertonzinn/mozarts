@@ -10,7 +10,7 @@ public final class ModulePermissions {
     public static List<String> forRole(String role) {
         return switch(role) {
             case "ADMIN" -> List.of("workspace:read","profile:manage","notification:read","notification:manage",
-                "dashboard:read","iam:read","iam:manage","settings:read","settings:manage","audit:read","crm:read","crm:manage","crm:assign","crm:convert","clients:manage","projects:read","projects:manage","tasks:work","deliverables:review");
+                "dashboard:read","iam:read","iam:manage","settings:read","settings:manage","audit:read","crm:read","crm:manage","crm:assign","crm:convert","clients:manage","projects:read","projects:manage","tasks:work","deliverables:review","commercial:manage");
             case "STAFF" -> List.of("workspace:read","profile:manage","notification:read","notification:manage","crm:read","crm:manage","projects:read","tasks:work");
             default -> List.of();
         };

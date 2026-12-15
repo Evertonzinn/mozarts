@@ -21,6 +21,7 @@ function useData<T>(path:string|null,rev:number){
 }
 export function Crm({account,canAssign,canConvert}:{account:Account;canAssign:boolean;canConvert:boolean}){
  const [rev,setRev]=useState(0),[showCreate,setShowCreate]=useState(false),[selected,setSelected]=useState<Lead|null>(null);
+ const [stageFilter,setStageFilter]=useState<Stage|'ALL'>('ALL');
  const metrics=useData<Metrics>('/crm/metrics',rev);
  const owners=useData<Owner[]>(canAssign?'/crm/owners':null,rev);
  const refresh=()=>setRev(v=>v+1);
@@ -34,8 +35,9 @@ export function Crm({account,canAssign,canConvert}:{account:Account;canAssign:bo
   {showCreate&&<Create onDone={()=>{setShowCreate(false);refresh()}} onClose={()=>setShowCreate(false)}/>}
   {selected&&<Detail key={selected.id+':'+selected.version} lead={selected} account={account} canAssign={canAssign} canConvert={canConvert} owners={owners.data} ownerError={owners.error} onDone={changed} onClose={()=>setSelected(null)}/>}
   <div className="ws-subheading"><h2>Pipeline comercial</h2><small>20 oportunidades por página</small></div>
-  <div className="crm-board" aria-label="Pipeline de oportunidades">
-   {stages.map(([stage,label])=><Column key={stage} stage={stage} label={label} rev={rev} onSelect={setSelected}/>)}
+  <label className="ws-board-filter">Exibir etapa<select value={stageFilter} onChange={e=>setStageFilter(e.target.value as Stage|'ALL')}><option value="ALL">Todas as etapas</option>{stages.map(([s,l])=><option value={s} key={s}>{l}</option>)}</select></label>
+  <div className={'crm-board'+(stageFilter!=='ALL'?' ws-board-single':'')} aria-label="Pipeline de oportunidades">
+   {stages.filter(([stage])=>stageFilter==='ALL'||stageFilter===stage).map(([stage,label])=><Column key={stage} stage={stage} label={label} rev={rev} onSelect={setSelected}/>)}
   </div>
  </div>
 }

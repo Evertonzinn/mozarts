@@ -93,6 +93,7 @@ function ProjectForm({project,owners,onSave,onCancel}:{project?:Project;owners:O
 function ProjectDetail({id,rev,onChange,onClose,account,canManage,canReview,owners}:{id:string;rev:number;onChange:()=>void;onClose:()=>void;account:Account;canManage:boolean;canReview:boolean;owners:Owner[]|null}){
  const r=useData<Project>('/ops/projects/'+id,rev);
  const [editing,setEditing]=useState(false),[newTask,setNewTask]=useState(false),[selected,setSelected]=useState<Task|null>(null);
+ const [stageFilter,setStageFilter]=useState('ALL');
  const p=r.data;
  function changed(){setEditing(false);setNewTask(false);setSelected(null);onChange()}
  return <><section className="panel"><div className="ops-heading"><div><p className="kicker">PROJETO / DETALHES</p><h2>{p?.title??'Projeto'}</h2></div><button className="secondary" onClick={onClose}>Voltar à carteira</button></div><State state={r}/>{p&&<>
@@ -103,7 +104,7 @@ function ProjectDetail({id,rev,onChange,onClose,account,canManage,canReview,owne
  {canManage&&newTask&&owners&&<TaskForm project={p} owners={owners} onCancel={()=>setNewTask(false)} onSave={async fields=>{await api('/ops/projects/'+id+'/tasks',fields);changed()}}/>}
  </>}</section>
  {p&&<>{selected&&<TaskDetail key={selected.id+':'+selected.version} task={selected} project={p} account={account} canManage={canManage} canReview={canReview} owners={owners} rev={rev} onChange={changed} onClose={()=>setSelected(null)}/>}
- <div className="ws-subheading"><h2>Quadro de tarefas</h2><small>Ordenadas por prazo</small></div><div className="ops-board">{taskStates.map(([s,l])=><TaskColumn key={s} id={id} status={s} title={l} rev={rev} onSelect={t=>{setSelected(t);setEditing(false);setNewTask(false)}}/>)}</div>
+ <div className="ws-subheading"><h2>Quadro de tarefas</h2><small>Ordenadas por prazo</small></div><label className="ws-board-filter">Exibir etapa<select value={stageFilter} onChange={e=>setStageFilter(e.target.value)}><option value="ALL">Todas as etapas</option>{taskStates.map(([s,l])=><option key={s} value={s}>{l}</option>)}</select></label><div className={'ops-board'+(stageFilter!=='ALL'?' ws-board-single':'')}>{taskStates.filter(([s])=>stageFilter==='ALL'||stageFilter===s).map(([s,l])=><TaskColumn key={s} id={id} status={s} title={l} rev={rev} onSelect={t=>{setSelected(t);setEditing(false);setNewTask(false)}}/>)}</div>
  <section className="panel"><History path={'/ops/projects/'+id+'/history'} rev={rev}/></section></>}</>
 }
 function TaskColumn({id,status,title,rev,onSelect}:{id:string;status:string;title:string;rev:number;onSelect:(t:Task)=>void}){

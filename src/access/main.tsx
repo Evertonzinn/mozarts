@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { api, ApiError, message, type Account, type AccountView, type Invitation, type Issued, type Page } from './api';
 import './access.css';
 import { Workspace } from './workspace/Workspace';
+import './workspace/experience.css';
 
 const roleLabel=(role:Account['role'])=>role==='ADMIN'?'Administrador':'Colaborador';
 const date=(value:string)=>new Date(value).toLocaleString('pt-BR');
@@ -13,11 +14,12 @@ function App(){
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [mode,setMode]=useState<'login'|'invite'|'forgot'|'reset'>('login');
+  const [showPassword,setShowPassword]=useState(false);
   const accept=mode==='invite';
   const forgot=mode==='forgot';
   const reset=mode==='reset';
   const newPassword=accept||reset;
-  function changeMode(next:typeof mode){setMode(next);setError('');setNotice('');}
+  function changeMode(next:typeof mode){setMode(next);setShowPassword(false);setError('');setNotice('');}
   const [notice,setNotice]=useState('');
   const [attempt,setAttempt]=useState(0);
   useEffect(()=>{
@@ -33,18 +35,18 @@ function App(){
       const password=String(data.get('password')??'');
       if(forgot){
         const result=await api<{message:string}>('/auth/password/forgot',{email:data.get('email')});
-        form.reset();setMode('reset');setNotice(result.message);
+        form.reset();setShowPassword(false);setMode('reset');setNotice(result.message);
       }else if(reset){
         if(password!==data.get('confirm'))throw new ApiError(400,'As senhas não coincidem.');
         await api<void>('/auth/password/reset',{code:String(data.get('code')??'').trim(),password});
-        form.reset();setMode('login');setNotice('Senha redefinida. Entre com a nova senha.');
+        form.reset();setShowPassword(false);setMode('login');setNotice('Senha redefinida. Entre com a nova senha.');
       }else if(accept){
         if(password!==data.get('confirm'))throw new ApiError(400,'As senhas não coincidem.');
         await api<void>('/auth/accept-invite',{code:String(data.get('code')??'').trim(),password});
-        form.reset();setMode('login');setNotice('Convite aceito. Entre com seu e-mail e sua senha.');
+        form.reset();setShowPassword(false);setMode('login');setNotice('Convite aceito. Entre com seu e-mail e sua senha.');
       }else{
         const a=await api<Account>('/auth/login',{email:data.get('email'),password});
-        form.reset();setAccount(a);
+        form.reset();setShowPassword(false);setAccount(a);
       }
     }catch(e){setError(message(e))}finally{setBusy(false)}
   }
@@ -59,10 +61,10 @@ function App(){
     onExpired={()=>{setAccount(null);setError('Sessão encerrada. Entre novamente.')}} team={<Admin account={account} onExpired={()=>{setAccount(null);setError('Sessão encerrada. Entre novamente.')}}/>}/>;
   return <main className="login">
     <section className="brand-side"><Brand/><div className="intro"><p className="kicker">ESPAÇO INTERNO / MOZART</p><h1>Estratégia que se transforma em <em>resultado.</em></h1><p>O ambiente de trabalho da nossa agência.</p></div><span className="side-foot">DESENVOLVIDO POR ONE WORLD SOFTWARE</span></section>
-    <section className="login-side"><div className="login-card"><p className="kicker">ACESSO RESTRITO</p><h2>{forgot?'Recupere seu acesso':reset?'Defina uma nova senha':accept?'Ative seu acesso':'Bem-vindo à MozArt.'}</h2><p className="muted">{forgot?'Informe o e-mail da sua conta.':reset?'Use o código recebido por e-mail.':accept?'Use o código recebido de um administrador.':'Entre com as credenciais da sua conta.'}</p>
+    <section className="login-side"><div className="login-card"><p className="kicker">MOZART WORKSPACE</p><h2>{forgot?'Recupere seu acesso':reset?'Defina uma nova senha':accept?'Ative seu acesso':'Bem-vindo à MozArt.'}</h2><p className="muted">{forgot?'Informe o e-mail da sua conta.':reset?'Use o código recebido por e-mail.':accept?'Use o código recebido de um administrador.':'Acesse sua conta para continuar.'}</p>
       <form onSubmit={submit} key={mode}>
         {newPassword?<label>{reset?'Código de recuperação':'Código do convite'}<input name="code" required minLength={43} maxLength={43} autoComplete="off"/></label>:<label>E-mail<input name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nome@empresa.com.br"/></label>}
-        {!forgot&&<label>{newPassword?'Nova senha':'Senha'}<input name="password" type="password" autoComplete={newPassword?'new-password':'current-password'} required minLength={newPassword?14:1} maxLength={72}/></label>}
+        {!forgot&&<div className="password-control"><label htmlFor="access-password">{newPassword?'Nova senha':'Senha'}</label><div className="password-field"><input id="access-password" name="password" type={showPassword?'text':'password'} autoComplete={newPassword?'new-password':'current-password'} required minLength={newPassword?14:1} maxLength={72}/><button type="button" aria-label={showPassword?'Ocultar senha':'Mostrar senha'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?'Ocultar':'Mostrar'}</button></div></div>}
         {newPassword&&<label>Confirme sua senha<input name="confirm" type="password" autoComplete="new-password" required minLength={14} maxLength={72}/></label>}
         {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}
         <button className="primary" disabled={busy}>{busy?'Processando…':forgot?'Enviar instruções':reset?'Redefinir senha':accept?'Ativar conta':'Entrar no ambiente'} <span aria-hidden="true">→</span></button>

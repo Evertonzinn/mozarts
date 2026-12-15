@@ -1,0 +1,8 @@
+.header-account-actions{display:flex;align-items:center;gap:12px;flex:none}
+.access-entry,.mobile-access-entry{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 15px;border:1px solid #c5a46d66;border-radius:999px;color:#f0d3a1;font-size:.82rem;font-weight:600;white-space:nowrap;background:#0b281b80}
+.access-entry svg{width:17px;height:17px;flex:none}.access-entry:hover,.mobile-access-entry:hover{background:#c5a46d20;border-color:#e5b66d}
+.header .mobile-access-entry{display:none}.header-account-actions .header-cta{white-space:nowrap}
+@media(min-width:901px){.header.wrap{padding-inline:clamp(22px,4vw,80px);gap:clamp(12px,1.5vw,26px)}.header nav{gap:clamp(12px,1.5vw,26px)}.header .brand .official-wordmark{width:clamp(145px,14vw,205px)}}
+@media(min-width:901px) and (max-width:1180px){.header-account-actions .header-cta{display:none}.header nav{gap:15px}}
+@media(max-width:900px){.header-account-actions{display:none}.header .mobile-access-entry{display:inline-flex;margin-left:auto;padding-inline:12px;min-height:44px}.header .menu-toggle{flex:none}.header .brand{flex:1;max-width:48%}.header .brand .official-wordmark{width:min(100%,160px)}.header.wrap{gap:8px}}
+@media(max-width:420px){.header .mobile-access-entry{padding-inline:10px;font-size:.75rem}.header .menu-toggle span{display:none}.header .menu-toggle{width:44px;padding:8px}.header .brand{max-width:46%}}

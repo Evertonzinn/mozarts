@@ -1,0 +1,96 @@
+/* M21.1 — shared visual system, isolated from institutional and proposal pages. */
+:root{--gold:#dfc38c;--muted:#b2c3b9;--line:#c5a46d22;--panel:#102b23}
+.login{background:radial-gradient(ellipse at 100% 0%,#183c2d,transparent 55%),#081a15;padding:18px;gap:18px}
+.login .brand-side{position:relative;overflow:hidden;border:1px solid #c5a46d24;border-radius:30px;background:radial-gradient(ellipse at 90% 80%,#2f614a,transparent 60%),linear-gradient(155deg,#0d2f23,#071b14);padding:clamp(28px,5vw,76px)}
+.login .brand-side::after{content:"";position:absolute;width:400px;height:400px;right:-140px;bottom:-140px;border:1px solid #d5b78045;border-radius:50%;box-shadow:0 0 0 44px #d5b7800c,0 0 0 88px #d5b78008;pointer-events:none}
+.login .brand-side>*{position:relative;z-index:1}
+.login .login-side{padding:clamp(16px,3vw,44px)}
+.login .login-card{width:min(100%,470px);padding:clamp(22px,4vw,44px);border:1px solid #c5a46d26;background:#10271f;border-radius:26px;box-shadow:0 24px 70px #0002}
+.login .login-card h2{font-size:clamp(1.9rem,3vw,2.6rem);line-height:1.12}
+.login .login-card>p.muted{margin:12px 0 24px}
+.login .login-card .text-button{font-size:.85rem;margin-right:16px}
+.login input,.ws-shell input,.ws-shell select,.ws-shell textarea{border-radius:12px;background:#0a211a;border:1px solid #8ea69a42;padding:11px 13px;color:#f7efe2;min-height:44px}
+.login input:focus,.ws-shell input:focus,.ws-shell select:focus,.ws-shell textarea:focus{border-color:#dfc38c}
+.password-field{position:relative}.login .password-field input{padding-right:83px}.password-field button{position:absolute;right:6px;top:5px;bottom:5px;border:0;border-radius:9px;background:#19392c;color:#dfc38c;font-size:.74rem;padding:0 9px}
+.login .primary,.ws-shell .primary{border-radius:12px;background:linear-gradient(115deg,#ead2a1,#c9a46d);color:#102117;border:1px solid transparent;box-shadow:0 4px 12px #0002}
+.login .primary:hover:not(:disabled),.ws-shell .primary:hover:not(:disabled){background:#f0d7a8}
+.ws-shell{--rail:248px;--ws-line:#c5a46d20;--ws-surface:#112e24;background:radial-gradient(ellipse at 95% 0%,#153528,transparent 48%),#081d17}
+.ws-shell .ws-sidebar{background:#0a2119;border-color:#c5a46d20}
+.ws-shell .ws-brand{padding-block:22px;border-bottom:0}
+.ws-shell .ws-nav{padding:8px 12px 20px}
+.ws-shell .ws-nav-label{font-size:.63rem;color:#aabbb0;letter-spacing:.12em;text-transform:uppercase;margin:16px 12px 7px}
+.ws-shell .ws-nav-item{padding:11px 12px;border:0;border-radius:13px;font-size:.85rem;min-height:43px}
+.ws-shell .ws-nav-item.active{background:linear-gradient(90deg,#c5a46d24,#c5a46d0a);color:#f3d8a0;box-shadow:inset 3px 0 #d5b780}
+.ws-shell .ws-nav-item:hover:not(.active){background:#ffffff08}
+.ws-shell .ws-nav-group+.ws-nav-group{margin-top:20px}
+.ws-shell .ws-sidebar-bottom{border:0;padding:16px 18px}
+.ws-shell .ws-topbar{position:sticky;top:0;z-index:15;min-height:66px;background:#0a2119f5;padding:10px clamp(16px,2.5vw,36px);border-color:#c5a46d1b}
+.ws-shell .ws-icon-button,.ws-shell .ws-mobile-toggle{border:0;background:#ffffff06;border-radius:13px}
+.ws-shell .ws-user{border-radius:13px;padding:5px 9px}
+.ws-shell .ws-user:hover{background:#ffffff07}
+.ws-shell .ws-avatar{background:#244637;border:1px solid #c5a46d38}
+.ws-shell .ws-content{padding:clamp(20px,2.7vw,38px);max-width:1680px}
+.ws-shell .ws-heading{margin-bottom:24px;align-items:center}
+.ws-shell .ws-heading h1{font:500 clamp(1.9rem,3vw,2.8rem)/1.15 Georgia,serif;letter-spacing:-.04em}
+.ws-shell .kicker{letter-spacing:.15em;font-size:.65rem}
+.ws-shell .ws-subheading{margin-top:27px}
+.ws-shell .ws-subheading h2,.ws-shell .panel>h2,.ws-shell .panel>.fin-heading h2,.ws-shell .panel>.com-heading h2,.ws-shell .panel>.ops-heading h2{font:600 clamp(1.05rem,1.6vw,1.35rem)/1.3 system-ui,sans-serif;letter-spacing:-.025em}
+.ws-shell .panel{background:#10291f;border:1px solid #c5a46d19;border-radius:22px;padding:clamp(16px,2.2vw,26px);margin:14px 0;box-shadow:0 5px 20px #00000012;min-width:0}
+.ws-shell .panel .panel{background:#0d261e;box-shadow:none}
+.ws-shell .primary,.ws-shell .secondary{min-height:42px;padding:10px 15px;font-size:.84rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.ws-shell .secondary{border-radius:12px;border:1px solid #c5a46d30;background:#c5a46d08;color:#ead6ae}
+.ws-shell .secondary:hover:not(:disabled){background:#c5a46d18;border-color:#c5a46d65}
+.ws-shell .actions{gap:9px;margin-block:10px}
+.ws-shell .text-button{font-size:.84rem;color:#dfc38c}
+.ws-shell .ws-hero{min-height:210px;border:1px solid #c5a46d30;border-radius:26px;background:radial-gradient(ellipse at 83% 30%,#2e634a,transparent 58%),linear-gradient(115deg,#133c2b,#112b23);padding:clamp(24px,3.5vw,42px)}
+.ws-shell .ws-hero h2{font-size:clamp(1.9rem,3.1vw,3.1rem)}
+.ws-shell .ws-hero>img{opacity:.2}
+.ws-shell .ws-hero .secondary{background:#0b251d55;border-color:#c5a46d50}
+.ws-shell .ws-metric{border:1px solid #c5a46d1c;background:linear-gradient(145deg,#17372b,#10291f);border-radius:20px;padding:clamp(14px,1.7vw,22px);box-shadow:none;min-width:0;color:#f7efe2;text-align:left}
+.ws-shell .ws-metric strong{font:600 clamp(1.2rem,2vw,1.95rem)/1.25 system-ui,sans-serif;letter-spacing:-.045em;overflow-wrap:anywhere;color:#f3dfb9;margin:12px 0 7px}
+.ws-shell .ws-metric>span,.ws-shell .ws-metric>div{font-size:.79rem;color:#baccc0}
+.ws-shell .ws-metric-link:hover{border-color:#c5a46d70;background:#193b2e}
+.ws-shell .ws-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ws-shell .ws-quick{display:flex;align-items:center;gap:13px;text-align:left;padding:17px;border-radius:18px;border:1px solid #c5a46d1e;background:#10291f;color:#f3e8d4;min-width:0}
+.ws-shell .ws-quick:hover{border-color:#c5a46d66;background:#18372b}
+.ws-shell .ws-quick>span:nth-child(2){flex:1;min-width:0}
+.ws-shell .ws-quick strong,.ws-shell .ws-quick small{display:block}
+.ws-shell .ws-quick strong{font-size:.9rem;font-weight:600}
+.ws-shell .ws-quick small{font-size:.74rem;margin-top:4px;line-height:1.4}
+.ws-shell .ws-quick-icon{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:14px;background:#c5a46d12;color:#dfc38c}
+.ws-shell .ws-quick>svg{color:#c5a46d}
+.ws-shell .ws-security{margin-top:24px}
+.ws-shell .ws-security summary{cursor:pointer;font-weight:600;font-size:.92rem;padding:5px 0}
+.ws-shell .ws-security[open] summary{margin-bottom:12px}
+.ws-shell .ops-tabs,.ws-shell .com-tabs,.ws-shell .fin-tabs{gap:5px;padding:5px;background:#0a221a;border:1px solid #c5a46d18;border-radius:16px;margin:20px 0;display:flex;flex-wrap:wrap}
+.ws-shell .ops-tabs button,.ws-shell .com-tabs button,.ws-shell .fin-tabs button{border:0;border-radius:11px;padding:10px 14px;color:#bbccc0;font-size:.85rem;min-height:42px}
+.ws-shell .ops-tabs button.selected,.ws-shell .com-tabs button.selected,.ws-shell .fin-tabs button.selected{background:#c5a46d22;color:#f0d5a1;box-shadow:0 2px 8px #0002}
+.ws-shell .crm-column,.ws-shell .ops-column{background:#0b241b;border:1px solid #c5a46d16;border-radius:20px;padding:12px}
+.ws-shell .crm-column>header,.ws-shell .ops-column>header{padding:8px 6px 12px;border-bottom-width:1px}
+.ws-shell .crm-lead,.ws-shell .ops-task,.ws-shell .ops-card,.ws-shell .com-card,.ws-shell .fin-card{background:#153328;border:1px solid #c5a46d1c;border-radius:15px;padding:14px;box-shadow:0 3px 12px #0001}
+.ws-shell .crm-lead:hover,.ws-shell .ops-task:hover,.ws-shell .com-click:hover,.ws-shell .ops-project-card:hover{border-color:#c5a46d70;background:#1b3b2e}
+.ws-shell .crm-board,.ws-shell .ops-board{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:12px}
+.ws-shell .ops-board{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ws-shell .ws-board-single{grid-template-columns:minmax(0,1fr);max-width:700px}
+.ws-shell .ws-board-filter{max-width:250px;margin-bottom:14px}
+.ws-shell .fin-chart{border-radius:16px;padding:12px;background:#0a2119}
+.ws-shell .fin-table table,.ws-shell .com-table table,.ws-shell .ws-table{font-size:.85rem}
+.ws-shell .fin-table th,.ws-shell .fin-table td,.ws-shell .com-table th,.ws-shell .com-table td,.ws-shell .ws-table th,.ws-shell .ws-table td{padding:13px 10px;border-color:#c5a46d17}
+.ws-shell .fin-table tbody tr:hover,.ws-shell .com-table tbody tr:hover,.ws-shell .ws-table tbody tr:hover{background:#ffffff03}
+.ws-shell .com-totals>div{background:#17372b;border:1px solid #c5a46d20;border-radius:17px}
+.ws-shell .com-totals strong{font:600 clamp(1.1rem,1.7vw,1.55rem)/1.25 system-ui,sans-serif}
+.ws-shell .error,.ws-shell .notice,.login .error,.login .notice{border-radius:13px;padding:12px 15px;font-size:.86rem}
+.ws-shell .ws-event-icon{border-radius:13px}
+.ws-shell .pagination{margin-top:16px}
+.ws-shell .pagination .secondary{font-size:.78rem;min-height:38px;padding:7px 12px}
+.ws-shell .ws-footer{border-color:#c5a46d18}
+.ws-shell.ws-collapsed{--rail:76px}
+@media(min-width:851px){.ws-shell.ws-collapsed .ws-nav-item{padding:12px 6px}.ws-shell.ws-collapsed .ws-sidebar-bottom{padding:16px 8px}}
+@media(min-width:1700px){.ws-shell .crm-board:not(.ws-board-single){grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:1250px){.ws-shell .ops-board:not(.ws-board-single){grid-template-columns:repeat(2,minmax(0,1fr))}.ws-shell .crm-board:not(.ws-board-single){grid-template-columns:repeat(2,minmax(0,1fr))}.ws-shell .ws-priority-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.login{padding:10px;gap:10px}.login .brand-side{border-radius:22px;padding:24px}.login .brand-side .intro{margin:20px 0 4px}.login .login-side{padding:10px 4px 24px}.login .login-card{padding:24px}.ws-shell .ws-sidebar{width:min(290px,85vw)}.ws-shell .ws-content{padding:20px 16px}.ws-shell .ws-topbar{padding:9px 12px}.ws-shell .ws-nav-item{min-height:44px}.ws-shell .ws-nav-label{margin-left:12px}}
+@media(max-width:560px){.ws-shell .ws-quick-grid,.ws-shell .crm-board:not(.ws-board-single),.ws-shell .ops-board:not(.ws-board-single){grid-template-columns:minmax(0,1fr)}.ws-shell .ws-heading{align-items:flex-start}.ws-shell .ws-hero{border-radius:20px}.ws-shell .panel{border-radius:18px}.ws-shell .ws-metric{padding:12px;border-radius:16px}.ws-shell .ws-metric strong{font-size:1.22rem}.ws-shell .ws-metric>div svg{width:17px;height:17px}.ws-shell .ws-metric>div{align-items:flex-start}.ws-shell .crm-metrics,.ws-shell .ops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ws-shell .ws-breadcrumb strong{overflow-wrap:anywhere}.ws-shell .ws-top-actions{gap:4px}.ws-shell .ws-user{padding:0}.ws-shell .ws-quick{padding:13px}.ws-shell .ops-tabs button,.ws-shell .com-tabs button,.ws-shell .fin-tabs button{padding:9px 12px;font-size:.78rem}}
+@media(prefers-reduced-motion:no-preference){.ws-shell .ws-quick,.ws-shell .primary,.ws-shell .secondary,.ws-shell .crm-lead,.ws-shell .ops-task,.ws-shell .com-click,.ws-shell .ops-project-card,.ws-shell .ws-metric-link{transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}}
+
+.password-control{display:grid;gap:8px}
+.ws-shell .ws-content :is(.panel,.crm-panel,.fin-block,.ws-subheading){scroll-margin-top:86px}

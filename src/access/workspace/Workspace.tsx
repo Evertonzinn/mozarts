@@ -32,9 +32,9 @@ const paths:Record<string,ReactNode>={
 };
 function Icon({name}:{name:string}){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]??paths.lock}</svg>}
 const labels:Record<string,string>={BOOTSTRAP:'Administrador inicial criado',LOGIN_OK:'Login realizado',LOGIN_FAILED:'Falha de autenticação',LOGIN_LIMITED:'Tentativas limitadas',LOGOUT:'Sessão encerrada',RESET_ISSUED:'Recuperação de senha solicitada',RESET_COMPLETED:'Senha redefinida',PROFILE_UPDATED:'Perfil atualizado',PROPOSAL_ACCEPTED:'Nova proposta aceita pelo cliente',INVITE:'Convite emitido',ACCEPT_INVITE:'Convite aceito',CANCEL_INVITE:'Convite cancelado',ENABLE:'Conta reativada',DISABLE:'Conta inativada',REVOKE_SESSIONS:'Sessões revogadas',SETTINGS_UPDATED:'Configurações alteradas'};
-const eventLabel=(key:string)=>labels[key]??key;
+const eventLabel=(key:string)=>labels[key]??'Atualização registrada';
 const format=(value:string)=>new Date(value).toLocaleString('pt-BR');
-const planned=[['Portal do cliente','M22'],['Conteúdo & portfólio','M23'],['Inteligência comercial','M24']];
+
 const sections:{id:Section;title:string;permission:string}[]=[
   {id:'home',title:'Visão geral',permission:'workspace:read'},{id:'crm',title:'CRM & oportunidades',permission:'crm:read'},{id:'operations',title:'Clientes & projetos',permission:'projects:read'},{id:'commercial',title:'Propostas & contratos',permission:'commercial:manage'},{id:'finance',title:'Financeiro',permission:'finance:manage'},{id:'team',title:'Equipe & acessos',permission:'iam:read'},
   {id:'notifications',title:'Notificações',permission:'notification:read'},{id:'audit',title:'Auditoria',permission:'audit:read'},
@@ -67,18 +67,17 @@ export function Workspace({account,busy,error,onAccount,onLogout,onExpired,team}
   const bell=useResource<Notifications>(canNotify?'/workspace/notifications?page=0':null,bellRev);
   useEffect(()=>{if(!canNotify)return;const timer=window.setInterval(()=>{if(document.visibilityState==='visible')setBellRev(v=>v+1)},30000);return()=>window.clearInterval(timer)},[canNotify]);
   const visible=sections.filter(s=>allowed(s.permission));
+  const groups=[{label:"Workspace",ids:["home","crm","operations","commercial","finance"]},{label:"Administração",ids:["team","notifications","audit","settings","profile"]}];
   const selected=visible.find(s=>s.id===section)??visible[0];
   const current=selected?.id;
-  function navigate(id:Section){setSection(id);setMobile(false);setBellRev(v=>v+1)}
+  function navigate(id:Section){setSection(id);setMobile(false);setBellRev(v=>v+1);window.scrollTo(0,0)}
   useEffect(()=>{if(!mobile)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setMobile(false)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[mobile]);
   const refresh=()=>setRev(v=>v+1);
   return <div className={'ws-shell'+(collapsed?' ws-collapsed':'')+(mobile?' ws-mobile-open':'')}>
     {mobile&&<button className="ws-overlay" aria-label="Fechar navegação" onClick={()=>setMobile(false)}/>}
     <aside className="ws-sidebar" aria-label="Navegação administrativa">
       <div className="ws-brand"><a href="/" aria-label="MozArt institucional"><img src="/brand/emblem.svg" alt="" width="44" height="44"/><span>MozArt<small>WORKSPACE</small></span></a><button className="ws-collapse" aria-label={collapsed?'Expandir menu':'Recolher menu'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}><Icon name="menu"/></button></div>
-      <div className="ws-nav"><p className="ws-nav-label">OPERAÇÃO</p><nav>{visible.map(s=><button key={s.id} title={s.title} className={current===s.id?'ws-nav-item active':'ws-nav-item'} aria-current={current===s.id?'page':undefined} onClick={()=>navigate(s.id)}><Icon name={s.id}/><span>{s.title}</span>{s.id==='notifications'&&!!bell.data?.unread&&<b>{bell.data.unread>99?'99+':bell.data.unread}</b>}</button>)}</nav>
-      {account.role==='ADMIN'&&<><p className="ws-nav-label">EM DESENVOLVIMENTO</p><div className="ws-planned-nav">{planned.map(([title,code])=><div key={code} title={title+' — planejado'}><Icon name="lock"/><span>{title}</span><small>{code}</small></div>)}</div></>}
-      </div>
+      <div className="ws-nav">{groups.map(group=>{const items=visible.filter(s=>group.ids.includes(s.id));return items.length>0&&<div key={group.label} className="ws-nav-group"><p className="ws-nav-label">{group.label}</p><nav aria-label={group.label}>{items.map(s=><button key={s.id} title={s.title} aria-label={s.title} className={current===s.id?'ws-nav-item active':'ws-nav-item'} aria-current={current===s.id?'page':undefined} onClick={()=>navigate(s.id)}><Icon name={s.id}/><span>{s.title}</span>{s.id==='notifications'&&!!bell.data?.unread&&<b>{bell.data.unread>99?'99+':bell.data.unread}</b>}</button>)}</nav></div>})}</div>
       <div className="ws-sidebar-bottom"><span className="ws-status-dot"/><span>Ambiente administrativo<small>One World Software</small></span></div>
     </aside>
     <div className="ws-stage">
@@ -90,7 +89,7 @@ export function Workspace({account,busy,error,onAccount,onLogout,onExpired,team}
         {error&&<p className="error" role="alert">{error}</p>}
         <Status loading={caps.loading} error={caps.error} onRetry={refresh}/>
         {caps.error&&<button className="secondary" onClick={onExpired}>Voltar ao login</button>}
-        {current==='home'&&<Overview account={account} executive={allowed('dashboard:read')} navigate={navigate}/>}
+        {current==='home'&&<Overview account={account} permissions={permissions} navigate={navigate}/>}
         {current==='crm'&&<Crm account={account} canAssign={allowed('crm:assign')} canConvert={allowed('crm:convert')}/>}
         {current==='operations'&&<Operations account={account} canManage={allowed('projects:manage')} canClients={allowed('clients:manage')} canReview={allowed('deliverables:review')}/>}
         {current==='commercial'&&<Commercial/>}
@@ -100,30 +99,35 @@ export function Workspace({account,busy,error,onAccount,onLogout,onExpired,team}
         {current==='settings'&&<SettingsPanel editable={allowed('settings:manage')}/>}
         {current==='audit'&&<AuditPanel/>}
         {current==='profile'&&<Profile account={account} permissions={permissions} onAccount={a=>{onAccount(a);setBellRev(v=>v+1)}}/>}
-      </main><footer className="ws-footer"><span>© {new Date().getFullYear()} MozArt</span><span>Desenvolvido por One World Software</span><span>M21 · Workspace</span></footer>
+      </main><footer className="ws-footer"><span>© {new Date().getFullYear()} MozArt</span><span>Desenvolvido por One World Software</span><span>Workspace MozArt</span></footer>
     </div>
   </div>
 }
 function Heading({kicker,title,description,children}:{kicker:string;title:string;description:string;children?:ReactNode}){
   return <div className="ws-heading"><div><p className="kicker">{kicker}</p><h1>{title}</h1><p className="muted">{description}</p></div>{children}</div>
 }
-function Overview({account,executive,navigate}:{account:Account;executive:boolean;navigate:(s:Section)=>void}){
-  const [rev,setRev]=useState(0);const result=useResource<Dashboard>(executive?'/workspace/dashboard':null,rev);
-  const d=result.data;
-  const metrics=d?[
-    ['Contas ativas',d.activeAccounts,'Equipe habilitada','team'],['Administradores ativos',d.activeAdmins,'Gestão da agência','audit'],
-    ['Convites pendentes',d.pendingInvitations,'Ainda dentro da validade','profile'],['Sessões ativas',d.activeSessions,'Não expiradas','lock']
-  ] as const:[];
-  return <>
-    <Heading kicker="MOZART / CENTRO DE OPERAÇÕES" title={'Olá, '+account.displayName.split(' ')[0]+'.'} description="Acompanhe a operação da agência em um só lugar.">{executive&&<button className="secondary ws-inline" onClick={()=>setRev(v=>v+1)}><Icon name="refresh"/>Atualizar</button>}</Heading>
-    <section className="ws-hero"><div><p className="kicker">DESIGN · PUBLICIDADE · ESTRATÉGIA</p><h2>Uma visão clara.<br/><em>Decisões melhores.</em></h2><p>Seu ambiente de trabalho, com acesso controlado e informações reais.</p><button className="primary ws-inline" onClick={()=>navigate(executive?'team':'profile')}>{executive?'Gerenciar equipe':'Meu perfil'}<Icon name="arrow"/></button></div><img src="/brand/emblem.svg" alt="" aria-hidden="true"/></section>
-    {executive&&<><div className="ws-subheading"><h2>Visão operacional</h2><small>Indicadores atualizados</small></div><Status loading={result.loading} error={result.error} onRetry={()=>setRev(v=>v+1)}/>
-      {d&&<><div className="ws-metrics">{metrics.map(([label,value,detail,icon])=><article className="ws-metric" key={label}><div><span>{label}</span><Icon name={icon}/></div><strong>{value.toLocaleString('pt-BR')}</strong><small>{detail}</small></article>)}</div>
-      <div className="ws-two"><section className="panel ws-panel"><div className="ws-subheading"><h3>Segurança · últimas 24h</h3><Icon name="audit"/></div><div className="ws-stat"><span>Logins realizados</span><strong>{d.successfulLogins24h}</strong></div><div className="ws-stat"><span>Falhas de autenticação</span><strong>{d.failedLogins24h}</strong></div><div className="ws-stat"><span>Senhas redefinidas</span><strong>{d.passwordResets24h}</strong></div><button className="text-button ws-inline" onClick={()=>navigate('audit')}>Consultar auditoria <Icon name="arrow"/></button></section><section className="panel ws-panel"><div className="ws-subheading"><h3>Equipe & identidade</h3><Icon name="team"/></div><div className="ws-stat"><span>Contas inativas</span><strong>{d.inactiveAccounts}</strong></div><div className="ws-stat"><span>Contas cadastradas</span><strong>{d.activeAccounts+d.inactiveAccounts}</strong></div><button className="text-button ws-inline" onClick={()=>navigate('team')}>Gerenciar acessos <Icon name="arrow"/></button></section></div></>}
-      <div className="ws-subheading"><h2>Próximos módulos</h2><small>Roadmap de implementação</small></div><div className="ws-roadmap">{planned.map(([name,code])=><article key={code}><span>{code}</span><strong>{name}</strong><small>Planejado · indisponível</small></article>)}</div>
-    </>}
-    {!executive&&<section className="panel"><h3>Acesso do colaborador</h3><p className="muted">Seu perfil, notificações e oportunidades atribuídas estão disponíveis conforme as permissões da agência.</p><div className="actions"><button className="primary" onClick={()=>navigate('operations')}>Meus projetos</button><button className="secondary" onClick={()=>navigate('crm')}>Minhas oportunidades</button><button className="secondary" onClick={()=>navigate('notifications')}>Minhas notificações</button></div></section>}
-  </>
+function Overview({account,permissions,navigate}:{account:Account;permissions:string[];navigate:(s:Section)=>void}){
+ const [rev,setRev]=useState(0);const allowed=(p:string)=>permissions.includes(p);
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+ const crm=useResource<{open:number;newCount:number;overdue:number}>(allowed('crm:read')?'/crm/metrics':null,rev);
+ const ops=useResource<{activeProjects:number;overdueTasks:number;pendingDeliverables:number}>(allowed('projects:read')?'/ops/metrics':null,rev);
+ const fin=useResource<{received:number;paid:number;receivable:number;payable:number}>(allowed('finance:manage')?'/finance/summary?from='+today.slice(0,7)+'-01&to='+today:null,rev);
+ const security=useResource<Dashboard>(allowed('dashboard:read')?'/workspace/dashboard':null,rev);
+ const money=(n:number)=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const shortcuts=sections.filter(s=>['crm','operations','commercial','finance'].includes(s.id)&&allowed(s.permission));
+ const descriptions:Partial<Record<Section,string>>={crm:'Acompanhe oportunidades e retornos.',operations:'Organize projetos, tarefas e entregas.',commercial:'Prepare propostas e formalize contratos.',finance:'Controle receitas, despesas e parcelas.'};
+ const metric=(label:string,value:string|number,detail:string,icon:Section)=><button className="ws-metric ws-metric-link" key={label} onClick={()=>navigate(icon)}><div><span>{label}</span><Icon name={icon}/></div><strong>{value}</strong><small>{detail}</small></button>;
+ return <>
+ <Heading kicker="VISÃO GERAL" title={'Olá, '+account.displayName.split(' ')[0]+'.'} description="Acompanhe o que importa na operação da agência."><button className="secondary ws-inline" onClick={()=>setRev(v=>v+1)}><Icon name="refresh"/>Atualizar</button></Heading>
+ <section className="ws-hero ws-welcome"><div><p className="kicker">SEU DIA NA MOZART</p><h2>Ideias em movimento.<br/><em>Negócios em evolução.</em></h2><p>Do primeiro contato à entrega, em um só lugar.</p><div className="actions">{allowed('crm:read')&&<button className="primary ws-inline" onClick={()=>navigate('crm')}>Oportunidades <Icon name="arrow"/></button>}{allowed('projects:read')&&<button className="secondary ws-inline" onClick={()=>navigate('operations')}>Projetos <Icon name="arrow"/></button>}</div></div><img src="/brand/emblem.svg" alt="" aria-hidden="true"/></section>
+ <div className="ws-subheading"><h2>Prioridades da operação</h2><small>Indicadores atuais</small></div>
+ {allowed('crm:read')&&<Status loading={crm.loading} error={crm.error} onRetry={()=>setRev(v=>v+1)}/>}
+ {allowed('projects:read')&&<Status loading={ops.loading} error={ops.error} onRetry={()=>setRev(v=>v+1)}/>}
+ <div className="ws-metrics ws-priority-metrics">{crm.data&&<>{metric('Oportunidades abertas',crm.data.open,crm.data.newCount+' novas oportunidades','crm')}{metric('Retornos vencidos',crm.data.overdue,'Acompanhe seus contatos','crm')}</>}{ops.data&&<>{metric('Projetos em execução',ops.data.activeProjects,ops.data.overdueTasks+' tarefas vencidas','operations')}{metric('Entregas em revisão',ops.data.pendingDeliverables,'Materiais aguardando análise','operations')}</>}</div>
+ {allowed('finance:manage')&&<><div className="ws-subheading"><h2>Visão financeira</h2><button className="text-button ws-inline" onClick={()=>navigate('finance')}>Ver financeiro <Icon name="arrow"/></button></div><Status loading={fin.loading} error={fin.error} onRetry={()=>setRev(v=>v+1)}/>{fin.data&&<div className="ws-metrics ws-priority-metrics">{metric('Recebido no mês',money(fin.data.received),'Líquido de estornos','finance')}{metric('Pago no mês',money(fin.data.paid),'Líquido de estornos','finance')}{metric('A receber',money(fin.data.receivable),'Compromissos em aberto','finance')}{metric('A pagar',money(fin.data.payable),'Compromissos em aberto','finance')}</div>}</>}
+ <div className="ws-subheading"><h2>Acessos rápidos</h2></div><div className="ws-quick-grid">{shortcuts.map(s=><button className="ws-quick" key={s.id} onClick={()=>navigate(s.id)}><span className="ws-quick-icon"><Icon name={s.id}/></span><span><strong>{s.title}</strong><small>{descriptions[s.id]}</small></span><Icon name="arrow"/></button>)}</div>
+ {allowed('dashboard:read')&&<details className="panel ws-security"><summary>Equipe e segurança</summary><Status loading={security.loading} error={security.error} onRetry={()=>setRev(v=>v+1)}/>{security.data&&<div className="ws-two"><div><div className="ws-stat"><span>Contas ativas</span><strong>{security.data.activeAccounts}</strong></div><div className="ws-stat"><span>Convites pendentes</span><strong>{security.data.pendingInvitations}</strong></div><button className="text-button" onClick={()=>navigate('team')}>Gerenciar equipe</button></div><div><div className="ws-stat"><span>Logins nas últimas 24h</span><strong>{security.data.successfulLogins24h}</strong></div><div className="ws-stat"><span>Falhas de autenticação</span><strong>{security.data.failedLogins24h}</strong></div><button className="text-button" onClick={()=>navigate('audit')}>Consultar auditoria</button></div></div>}</details>}
+ </>;
 }
 function NotificationCenter({onChange}:{onChange:()=>void}){
   const [page,setPage]=useState(0);const [rev,setRev]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
@@ -146,7 +150,7 @@ function SettingsPanel({editable}:{editable:boolean}){
 }
 function AuditPanel(){
   const [category,setCategory]=useState('AUTH');const [page,setPage]=useState(0);const [rev,setRev]=useState(0);const result=useResource<Page<Audit>>('/workspace/audit?category='+category+'&page='+page,rev);
-  return <><Heading kicker="SEGURANÇA / RASTREABILIDADE" title="Central de auditoria" description="Eventos reais registrados no servidor. Consulta restrita e sem edição."/><section className="panel">
+  return <><Heading kicker="SEGURANÇA / RASTREABILIDADE" title="Central de auditoria" description="Consulte as atividades e alterações realizadas na agência."/><section className="panel">
     <div className="ws-filter"><label>Categoria<select value={category} onChange={e=>{setCategory(e.target.value);setPage(0)}}><option value="AUTH">Autenticação</option><option value="ADMIN">Administração</option></select></label><button className="secondary" onClick={()=>setRev(v=>v+1)}>Atualizar</button></div><Status loading={result.loading} error={result.error} onRetry={()=>setRev(v=>v+1)}/>
     {result.data&&<>{result.data.items.length===0?<p className="muted">Nenhum evento registrado nesta página.</p>:<div className="ws-table-wrap"><table className="ws-table"><thead><tr><th>Evento</th><th>Responsável / conta</th><th>Data e hora</th></tr></thead><tbody>{result.data.items.map(a=><tr key={a.id}><td>{eventLabel(a.action)}{a.subjectId&&category==='ADMIN'&&<small>Referência: {a.subjectId}</small>}</td><td>{a.actorName??'Não identificada'}</td><td>{format(a.occurredAt)}</td></tr>)}</tbody></table></div>}<Pager page={page} more={result.data.hasMore} setPage={setPage}/></>}
   </section></>
@@ -154,5 +158,5 @@ function AuditPanel(){
 function Profile({account,permissions,onAccount}:{account:Account;permissions:string[];onAccount:(a:Account)=>void}){
   const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');
   async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;setBusy(true);setError('');setNotice('');const data=new FormData(e.currentTarget);try{onAccount(await api<Account>('/workspace/profile',{displayName:data.get('displayName')}));setNotice('Perfil atualizado.')}catch(e){setError(message(e))}finally{setBusy(false)}}
-  return <><Heading kicker="IDENTIDADE / CONTA" title="Meu perfil" description="Gerencie seu nome e consulte as permissões atribuídas pelo servidor."/><div className="ws-two"><section className="panel"><div className="ws-profile"><span className="ws-avatar">{account.displayName.slice(0,2).toUpperCase()}</span><div><h3>{account.displayName}</h3><small>{account.role==='ADMIN'?'Administrador':'Colaborador'}</small></div></div><form className="ws-form" onSubmit={save}><label>Nome de exibição<input name="displayName" defaultValue={account.displayName} required maxLength={120}/></label><label>E-mail da conta<input value={account.email} readOnly/></label>{error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}<button className="primary" disabled={busy}>Salvar perfil</button></form></section><section className="panel"><h3>Permissões efetivas</h3><p className="muted">Definidas de acordo com as responsabilidades da sua conta.</p><div className="ws-permissions">{permissions.map(p=><div key={p}><Icon name="audit"/>{permissionLabels[p]??p}</div>)}</div></section></div></>
+  return <><Heading kicker="IDENTIDADE / CONTA" title="Meu perfil" description="Gerencie seu nome e as permissões da sua conta."/><div className="ws-two"><section className="panel"><div className="ws-profile"><span className="ws-avatar">{account.displayName.slice(0,2).toUpperCase()}</span><div><h3>{account.displayName}</h3><small>{account.role==='ADMIN'?'Administrador':'Colaborador'}</small></div></div><form className="ws-form" onSubmit={save}><label>Nome de exibição<input name="displayName" defaultValue={account.displayName} required maxLength={120}/></label><label>E-mail da conta<input value={account.email} readOnly/></label>{error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}<button className="primary" disabled={busy}>Salvar perfil</button></form></section><section className="panel"><h3>Permissões efetivas</h3><p className="muted">Definidas de acordo com as responsabilidades da sua conta.</p><div className="ws-permissions">{permissions.map(p=><div key={p}><Icon name="audit"/>{permissionLabels[p]??p}</div>)}</div></section></div></>
 }

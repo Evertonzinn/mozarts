@@ -12,6 +12,7 @@ import './styles/scroll-story.css';
 import './styles/mobile-excellence.css';
 import { usePremiumMedia, PremiumImage } from './brand/media';
 import './styles/reference-fidelity.css';
+import './styles/access-entry.css';
 
 const services = [
  {icon:'design', title:'Design & Identidade', text:'Marcas, posicionamento e experiências visuais memoráveis.', value:'Design e identidade'},
@@ -144,12 +145,13 @@ function App(){
  <header className={'header wrap'+(open?' menu-is-open':'')}>
   <span className="story-progress" ref={progressRef} aria-hidden="true"/>
   <Brand premium={premium}/>
+  <a className="mobile-access-entry" href="/acesso/" aria-label="Entrar no Workspace">Entrar</a>
   <button ref={menuButton} type="button" className="menu-toggle" aria-label={open?'Fechar menu':'Abrir menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(value=>!value)}><span>{open?'Fechar':'Menu'}</span><Icon name={open?'close':'menu'}/></button>
   <nav ref={navRef} id="nav" aria-label="Navegação principal" className={open?'open':''}>
    <span className="mobile-nav-kicker" aria-hidden="true">EXPLORE A MOZART</span>
    {nav.map(([name,url],i)=><a key={url} href={url} aria-current={active===url?'location':undefined} onClick={()=>setOpen(false)}><span className="mobile-nav-index" aria-hidden="true">0{i+1}</span><span>{name}</span><span className="mobile-nav-arrow" aria-hidden="true"><Icon name="arrow"/></span></a>)}
   </nav>
-  <a className="btn gold header-cta" href="#contato" onClick={()=>setBriefingOpen(true)}>Solicitar Orçamento <Icon name="arrow"/></a>
+  <div className="header-account-actions"><a className="access-entry" href="/acesso/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Entrar</a><a className="btn gold header-cta" href="#contato" onClick={()=>setBriefingOpen(true)}>Solicitar Orçamento <Icon name="arrow"/></a></div>
  </header>
  <main id="conteudo">
  <section id="inicio" className="hero"><div className="wrap hero-grid"><div className="hero-copy"><p className="eyebrow">Agência digital</p><h1>A arte de transformar <em>ideias em marcas.</em></h1><p className="intro">Design, publicidade e estratégia para negócios que desejam crescer, se destacar e gerar resultados reais.</p><div className="actions"><a className="btn gold" href="#servicos">Conheça nossos serviços <Icon name="arrow"/></a><a className="btn outline" href="#sobre"><Icon name="play"/> Conheça a agência</a></div><div className="benefits">{[['gem','Criatividade','com propósito'],['target','Estratégia','orientada a resultados'],['chart','Marcas que','se destacam']].map(([i,a,b])=><div key={i}><Icon name={i}/><span>{a}<br/>{b}</span></div>)}</div></div><div className="hero-art reference-art" aria-hidden="true">
@@ -187,7 +189,7 @@ function App(){
  </section>
  <ContactExperience services={services} service={service} onServiceChange={setService} open={briefingOpen} onOpenChange={setBriefingOpen}/>
  </main>
- <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}</nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div><AnalyticsConsent/></footer>
+ <footer className="footer wrap"><div className="footer-top"><Brand premium={premium}/><nav aria-label="Rodapé">{nav.map(([n,u])=><a key={u} href={u}>{n}</a>)}<a href="/acesso/">Entrar</a></nav><a className="footer-contact" href="#contato">Contato <Icon name="arrow"/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MozArt. Todos os direitos reservados.</span><span>Design • Publicidade • Estratégia</span><span>Desenvolvido por One World Software</span></div><AnalyticsConsent/></footer>
  </>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

@@ -2,6 +2,10 @@ package br.com.mozarts.platform.security;
 
 import java.io.IOException;
 import jakarta.servlet.http.HttpServletResponse;
+import br.com.mozarts.identity.IdentityService;
+import br.com.mozarts.identity.SessionAuthenticationFilter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -10,30 +14,39 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 @Configuration
+@ConditionalOnWebApplication(type=ConditionalOnWebApplication.Type.SERVLET)
 public class SecurityConfiguration {
-    @Bean
-    UserDetailsService users() {
-        // No accounts or generated default password. IAM belongs to M16.
-        return new InMemoryUserDetailsManager();
+    @Bean UserDetailsService users() { return new InMemoryUserDetailsManager(); }
+
+    @Bean CookieCsrfTokenRepository csrfRepository(@Value("${mozart.iam.secure-cookies:true}") boolean secure) {
+        var repository=new CookieCsrfTokenRepository();
+        repository.setCookieCustomizer(c -> c.httpOnly(true).secure(secure).sameSite("Strict").path("/api"));
+        return repository;
     }
 
-    @Bean
-    SecurityFilterChain security(HttpSecurity http) throws Exception {
+    @Bean SecurityFilterChain security(HttpSecurity http,IdentityService identity,CookieCsrfTokenRepository csrf) throws Exception {
         return http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/v1/status", "/api/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/status", "/api/actuator/health", "/api/v1/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/auth/admin/check").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").authenticated()
                 .anyRequest().denyAll())
+            .csrf(c -> c.csrfTokenRepository(csrf))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .requestCache(c -> c.disable())
             .formLogin(c -> c.disable())
             .httpBasic(c -> c.disable())
             .logout(c -> c.disable())
+            .addFilterBefore(new SessionAuthenticationFilter(identity),AnonymousAuthenticationFilter.class)
             .exceptionHandling(e -> e
-                .authenticationEntryPoint((req, res, ex) -> forbidden(res))
-                .accessDeniedHandler((req, res, ex) -> forbidden(res)))
-            // CSRF stays enabled. No cross-origin access is configured.
+                .authenticationEntryPoint((req,res,ex) -> forbidden(res))
+                .accessDeniedHandler((req,res,ex) -> forbidden(res)))
             .build();
     }
 

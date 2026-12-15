@@ -1,3 +1,6 @@
 logging:
   level:
     root: INFO
+mozart:
+  iam:
+    secure-cookies: false

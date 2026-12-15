@@ -37,7 +37,9 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
         if (!path.equals("/api/actuator/health") && !path.equals("/api/v1/status")) {
             identity.resolve(token(request)).ifPresent(account -> {
                 var auth=UsernamePasswordAuthenticationToken.authenticated(account,null,
-                    List.of(new SimpleGrantedAuthority("ROLE_"+account.role())));
+                    account.role().equals("ADMIN")
+                        ? List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("iam:read"), new SimpleGrantedAuthority("iam:manage"))
+                        : List.of(new SimpleGrantedAuthority("ROLE_STAFF")));
                 var context=SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(auth);
                 SecurityContextHolder.setContext(context);

@@ -83,7 +83,7 @@ public class IdentityService {
     @Transactional
     public Optional<Login> login(String email, String password) {
         var credentials = db.query("""
-            select id,email,display_name,role,password_hash,active from mozart.iam_account where email=?
+            select id,email,display_name,role,password_hash,active from mozart.iam_account where email=? for update
             """, (r,n) -> new Credential(account(r),r.getString("password_hash"),r.getBoolean("active")),
             normalize(email));
         Credential credential = credentials.isEmpty() ? null : credentials.getFirst();

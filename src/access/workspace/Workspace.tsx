@@ -1,0 +1,144 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { api, ApiError, message, type Account, type Page } from '../api';
+import './workspace.css';
+
+type Dashboard={activeAccounts:number;inactiveAccounts:number;activeAdmins:number;pendingInvitations:number;activeSessions:number;successfulLogins24h:number;failedLogins24h:number;passwordResets24h:number};
+type Settings={displayName:string;contactEmail:string;contactPhone:string;version:number;updatedAt:string};
+type Audit={id:string;category:string;action:string;actorId:string|null;actorName:string|null;subjectId:string|null;occurredAt:string};
+type Notification={id:string;action:string;occurredAt:string;read:boolean};
+type Notifications={items:Notification[];unread:number;hasMore:boolean};
+type Section='home'|'team'|'notifications'|'settings'|'audit'|'profile';
+const paths:Record<string,ReactNode>={
+  home:<><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/></>,
+  team:<><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></>,
+  notifications:<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></>,
+  settings:<><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/></>,
+  audit:<><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM8 12l3 3 5-6"/></>,
+  profile:<><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>,
+  menu:<path d="M4 6h16M4 12h16M4 18h16"/>,close:<path d="m6 6 12 12M18 6 6 18"/>,
+  lock:<><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></>,
+  exit:<path d="M10 4H4v16h6M13 8l4 4-4 4m-4-4h12"/>,
+  arrow:<path d="M5 12h14m-5-5 5 5-5 5"/>,
+  pulse:<path d="M3 12h5l3-7 3 14 3-7h4"/>,
+  refresh:<><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></>
+};
+function Icon({name}:{name:string}){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]??paths.lock}</svg>}
+const labels:Record<string,string>={BOOTSTRAP:'Administrador inicial criado',LOGIN_OK:'Login realizado',LOGIN_FAILED:'Falha de autenticação',LOGIN_LIMITED:'Tentativas limitadas',LOGOUT:'Sessão encerrada',RESET_ISSUED:'Recuperação de senha solicitada',RESET_COMPLETED:'Senha redefinida',PROFILE_UPDATED:'Perfil atualizado',INVITE:'Convite emitido',ACCEPT_INVITE:'Convite aceito',CANCEL_INVITE:'Convite cancelado',ENABLE:'Conta reativada',DISABLE:'Conta inativada',REVOKE_SESSIONS:'Sessões revogadas',SETTINGS_UPDATED:'Configurações alteradas'};
+const eventLabel=(key:string)=>labels[key]??key;
+const format=(value:string)=>new Date(value).toLocaleString('pt-BR');
+const planned=[['CRM & oportunidades','M18'],['Clientes & projetos','M19'],['Propostas & contratos','M20'],['Financeiro','M21'],['Portal do cliente','M22'],['Conteúdo & portfólio','M23'],['Inteligência comercial','M24']];
+const sections:{id:Section;title:string;permission:string}[]=[
+  {id:'home',title:'Visão geral',permission:'workspace:read'},{id:'team',title:'Equipe & acessos',permission:'iam:read'},
+  {id:'notifications',title:'Notificações',permission:'notification:read'},{id:'audit',title:'Auditoria',permission:'audit:read'},
+  {id:'settings',title:'Configurações',permission:'settings:read'},{id:'profile',title:'Meu perfil',permission:'profile:manage'}
+];
+const permissionLabels:Record<string,string>={'workspace:read':'Acessar painel','profile:manage':'Gerenciar próprio perfil','notification:read':'Ler notificações próprias','notification:manage':'Marcar notificações próprias','dashboard:read':'Consultar indicadores executivos','iam:read':'Consultar equipe','iam:manage':'Gerenciar equipe e convites','settings:read':'Consultar configurações','settings:manage':'Alterar configurações','audit:read':'Consultar auditoria'};
+function useResource<T>(path:string|null, revision:number){
+  const [state,setState]=useState<{data:T|null;error:string;loading:boolean}>({data:null,error:'',loading:true});
+  useEffect(()=>{let live=true;setState({data:null,error:'',loading:!!path});
+    if(path)api<T>(path).then(data=>{if(live)setState({data,error:'',loading:false})}).catch(e=>{if(live)setState({data:null,error:message(e),loading:false})});
+    return()=>{live=false};
+  },[path,revision]);return state;
+}
+function Status({loading,error,onRetry}:{loading:boolean;error:string;onRetry:()=>void}){
+  if(loading)return <p className="ws-loading" role="status">Carregando dados…</p>;
+  if(error)return <div className="ws-empty"><p className="error" role="alert">{error}</p><button className="secondary" onClick={onRetry}>Tentar novamente</button></div>;
+  return null;
+}
+function Pager({page,more,setPage}:{page:number;more:boolean;setPage:(p:number)=>void}){return <div className="pagination"><button className="secondary" disabled={page===0} onClick={()=>setPage(page-1)}>Anterior</button><span>Página {page+1}</span><button className="secondary" disabled={!more} onClick={()=>setPage(page+1)}>Próxima</button></div>}
+export function Workspace({account,busy,error,onAccount,onLogout,onExpired,team}:{account:Account;busy:boolean;error:string;onAccount:(a:Account)=>void;onLogout:()=>void;onExpired:()=>void;team:ReactNode}){
+  const [section,setSection]=useState<Section>('home');
+  const [collapsed,setCollapsed]=useState(false);
+  const [mobile,setMobile]=useState(false);
+  const [rev,setRev]=useState(0);
+  const [bellRev,setBellRev]=useState(0);
+  const caps=useResource<{permissions:string[]}>('/workspace/capabilities',rev);
+  const permissions=caps.data?.permissions??[];
+  const allowed=(p:string)=>permissions.includes(p);
+  const bell=useResource<Notifications>(allowed('notification:read')?'/workspace/notifications?page=0':null,bellRev);
+  const visible=sections.filter(s=>allowed(s.permission));
+  const selected=visible.find(s=>s.id===section)??visible[0];
+  const current=selected?.id;
+  function navigate(id:Section){setSection(id);setMobile(false);setBellRev(v=>v+1)}
+  useEffect(()=>{if(!mobile)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setMobile(false)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[mobile]);
+  const refresh=()=>setRev(v=>v+1);
+  return <div className={'ws-shell'+(collapsed?' ws-collapsed':'')+(mobile?' ws-mobile-open':'')}>
+    {mobile&&<button className="ws-overlay" aria-label="Fechar navegação" onClick={()=>setMobile(false)}/>}
+    <aside className="ws-sidebar" aria-label="Navegação administrativa">
+      <div className="ws-brand"><a href="/" aria-label="MozArt institucional"><img src="/brand/emblem.svg" alt="" width="44" height="44"/><span>MozArt<small>WORKSPACE</small></span></a><button className="ws-collapse" aria-label={collapsed?'Expandir menu':'Recolher menu'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}><Icon name="menu"/></button></div>
+      <div className="ws-nav"><p className="ws-nav-label">OPERAÇÃO</p><nav>{visible.map(s=><button key={s.id} title={s.title} className={current===s.id?'ws-nav-item active':'ws-nav-item'} aria-current={current===s.id?'page':undefined} onClick={()=>navigate(s.id)}><Icon name={s.id}/><span>{s.title}</span>{s.id==='notifications'&&!!bell.data?.unread&&<b>{bell.data.unread>99?'99+':bell.data.unread}</b>}</button>)}</nav>
+      {account.role==='ADMIN'&&<><p className="ws-nav-label">EM DESENVOLVIMENTO</p><div className="ws-planned-nav">{planned.map(([title,code])=><div key={code} title={title+' — planejado'}><Icon name="lock"/><span>{title}</span><small>{code}</small></div>)}</div></>}
+      </div>
+      <div className="ws-sidebar-bottom"><span className="ws-status-dot"/><span>Ambiente administrativo<small>One World Software</small></span></div>
+    </aside>
+    <div className="ws-stage">
+      <header className="ws-topbar"><div className="ws-breadcrumb"><button className="ws-mobile-toggle" aria-label="Abrir navegação" aria-expanded={mobile} onClick={()=>setMobile(true)}><Icon name="menu"/></button><span>Workspace</span><span aria-hidden="true">/</span><strong>{selected?.title??'Acesso'}</strong></div><div className="ws-top-actions">
+        {allowed('notification:read')&&<button className="ws-icon-button" title="Notificações" aria-label="Notificações" onClick={()=>navigate('notifications')}><Icon name="notifications"/>{!!bell.data?.unread&&<i/>}</button>}
+        <button className="ws-user" onClick={()=>navigate('profile')} disabled={!allowed('profile:manage')}><span className="ws-avatar">{account.displayName.trim().slice(0,2).toUpperCase()}</span><span>{account.displayName}<small>{account.role==='ADMIN'?'Administrador':'Colaborador'}</small></span></button><button className="ws-icon-button" aria-label="Sair" title="Sair" onClick={onLogout} disabled={busy}><Icon name="exit"/></button>
+      </div></header>
+      <main className="ws-content" id="workspace-content">
+        {error&&<p className="error" role="alert">{error}</p>}
+        <Status loading={caps.loading} error={caps.error} onRetry={refresh}/>
+        {caps.error&&<button className="secondary" onClick={onExpired}>Voltar ao login</button>}
+        {current==='home'&&<Overview account={account} executive={allowed('dashboard:read')} navigate={navigate}/>}
+        {current==='team'&&team}
+        {current==='notifications'&&<NotificationCenter onChange={()=>setBellRev(v=>v+1)}/>}
+        {current==='settings'&&<SettingsPanel editable={allowed('settings:manage')}/>}
+        {current==='audit'&&<AuditPanel/>}
+        {current==='profile'&&<Profile account={account} permissions={permissions} onAccount={a=>{onAccount(a);setBellRev(v=>v+1)}}/>}
+      </main><footer className="ws-footer"><span>© {new Date().getFullYear()} MozArt</span><span>Desenvolvido por One World Software</span><span>M17 · Workspace</span></footer>
+    </div>
+  </div>
+}
+function Heading({kicker,title,description,children}:{kicker:string;title:string;description:string;children?:ReactNode}){
+  return <div className="ws-heading"><div><p className="kicker">{kicker}</p><h1>{title}</h1><p className="muted">{description}</p></div>{children}</div>
+}
+function Overview({account,executive,navigate}:{account:Account;executive:boolean;navigate:(s:Section)=>void}){
+  const [rev,setRev]=useState(0);const result=useResource<Dashboard>(executive?'/workspace/dashboard':null,rev);
+  const d=result.data;
+  const metrics=d?[
+    ['Contas ativas',d.activeAccounts,'Equipe habilitada','team'],['Administradores ativos',d.activeAdmins,'Gestão da agência','audit'],
+    ['Convites pendentes',d.pendingInvitations,'Ainda dentro da validade','profile'],['Sessões ativas',d.activeSessions,'Não expiradas','lock']
+  ] as const:[];
+  return <>
+    <Heading kicker="MOZART / CENTRO DE OPERAÇÕES" title={'Olá, '+account.displayName.split(' ')[0]+'.'} description="Acompanhe a operação da agência em um só lugar.">{executive&&<button className="secondary ws-inline" onClick={()=>setRev(v=>v+1)}><Icon name="refresh"/>Atualizar</button>}</Heading>
+    <section className="ws-hero"><div><p className="kicker">DESIGN · PUBLICIDADE · ESTRATÉGIA</p><h2>Uma visão clara.<br/><em>Decisões melhores.</em></h2><p>Seu ambiente de trabalho, com acesso controlado e informações reais.</p><button className="primary ws-inline" onClick={()=>navigate(executive?'team':'profile')}>{executive?'Gerenciar equipe':'Meu perfil'}<Icon name="arrow"/></button></div><img src="/brand/emblem.svg" alt="" aria-hidden="true"/></section>
+    {executive&&<><div className="ws-subheading"><h2>Visão operacional</h2><small>Dados do PostgreSQL</small></div><Status loading={result.loading} error={result.error} onRetry={()=>setRev(v=>v+1)}/>
+      {d&&<><div className="ws-metrics">{metrics.map(([label,value,detail,icon])=><article className="ws-metric" key={label}><div><span>{label}</span><Icon name={icon}/></div><strong>{value.toLocaleString('pt-BR')}</strong><small>{detail}</small></article>)}</div>
+      <div className="ws-two"><section className="panel ws-panel"><div className="ws-subheading"><h3>Segurança · últimas 24h</h3><Icon name="audit"/></div><div className="ws-stat"><span>Logins realizados</span><strong>{d.successfulLogins24h}</strong></div><div className="ws-stat"><span>Falhas de autenticação</span><strong>{d.failedLogins24h}</strong></div><div className="ws-stat"><span>Senhas redefinidas</span><strong>{d.passwordResets24h}</strong></div><button className="text-button ws-inline" onClick={()=>navigate('audit')}>Consultar auditoria <Icon name="arrow"/></button></section><section className="panel ws-panel"><div className="ws-subheading"><h3>Equipe & identidade</h3><Icon name="team"/></div><div className="ws-stat"><span>Contas inativas</span><strong>{d.inactiveAccounts}</strong></div><div className="ws-stat"><span>Contas cadastradas</span><strong>{d.activeAccounts+d.inactiveAccounts}</strong></div><button className="text-button ws-inline" onClick={()=>navigate('team')}>Gerenciar acessos <Icon name="arrow"/></button></section></div></>}
+      <div className="ws-subheading"><h2>Próximos módulos</h2><small>Roadmap de implementação</small></div><div className="ws-roadmap">{planned.map(([name,code])=><article key={code}><span>{code}</span><strong>{name}</strong><small>Planejado · indisponível</small></article>)}</div>
+    </>}
+    {!executive&&<section className="panel"><h3>Acesso do colaborador</h3><p className="muted">Seu perfil e suas notificações estão disponíveis. Os módulos comerciais serão liberados conforme as permissões da agência.</p><button className="secondary" onClick={()=>navigate('notifications')}>Minhas notificações</button></section>}
+  </>
+}
+function NotificationCenter({onChange}:{onChange:()=>void}){
+  const [page,setPage]=useState(0);const [rev,setRev]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+  const result=useResource<Notifications>('/workspace/notifications?page='+page,rev);
+  async function mark(id:string){if(busy)return;setBusy(true);setError('');try{await api<void>('/workspace/notifications/'+id+'/read',{});setRev(v=>v+1);onChange()}catch(e){setError(message(e))}finally{setBusy(false)}}
+  return <><Heading kicker="CENTRAL DE NOTIFICAÇÕES" title="Suas notificações" description="Eventos da sua conta nos últimos 30 dias."><button className="secondary" onClick={()=>setRev(v=>v+1)}>Atualizar</button></Heading>
+    {error&&<p className="error" role="alert">{error}</p>}<section className="panel"><Status loading={result.loading} error={result.error} onRetry={()=>setRev(v=>v+1)}/>
+    {result.data&&<><h3>{result.data.unread} não lida(s)</h3>{result.data.items.length===0?<p className="muted">Nenhuma notificação nesta página.</p>:result.data.items.map(n=><article className={'ws-event'+(!n.read?' unread':'')} key={n.id}><span className="ws-event-icon"><Icon name="notifications"/></span><div><strong>{eventLabel(n.action)}</strong><small>{format(n.occurredAt)} · {n.read?'Lida':'Não lida'}</small></div>{!n.read&&<button className="secondary" disabled={busy} onClick={()=>mark(n.id)}>Marcar como lida</button>}</article>)}<Pager page={page} more={result.data.hasMore} setPage={setPage}/></>}</section></>
+}
+function SettingsPanel({editable}:{editable:boolean}){
+  const [rev,setRev]=useState(0);const result=useResource<Settings>('/workspace/settings',rev);
+  const [saved,setSaved]=useState<Settings|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');
+  const s=saved??result.data;
+  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!s||busy)return;setBusy(true);setError('');setNotice('');const data=new FormData(e.currentTarget);
+    try{const next=await api<Settings>('/workspace/settings',{displayName:data.get('displayName'),contactEmail:data.get('contactEmail'),contactPhone:data.get('contactPhone'),version:s.version});setSaved(next);setNotice('Configurações salvas.')}catch(e){setError(message(e))}finally{setBusy(false)}}
+  function reload(){setSaved(null);setError('');setNotice('');setRev(v=>v+1)}
+  return <><Heading kicker="ADMINISTRAÇÃO / AGÊNCIA" title="Configurações" description="Dados institucionais de uso interno. Não alteram automaticamente o site público."/><section className="panel"><h3>Identificação da agência</h3><Status loading={!saved&&result.loading} error={!saved?result.error:''} onRetry={reload}/>
+    {s&&<form key={s.version} className="ws-form" onSubmit={submit}><label>Nome da agência<input name="displayName" required maxLength={120} defaultValue={s.displayName} disabled={!editable||busy}/></label><label>E-mail de contato<input name="contactEmail" type="email" maxLength={254} defaultValue={s.contactEmail} disabled={!editable||busy}/></label><label>Telefone de contato<input name="contactPhone" type="tel" maxLength={40} defaultValue={s.contactPhone} disabled={!editable||busy}/></label><small>Última alteração: {format(s.updatedAt)}</small>{error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}<div className="actions">{editable&&<button className="primary" disabled={busy}>Salvar alterações</button>}<button type="button" className="secondary" disabled={busy} onClick={reload}>Recarregar dados</button></div></form>}
+    </section><section className="panel"><h3>Integrações</h3><p className="muted">Credenciais SMTP, banco e serviços externos são gerenciadas exclusivamente no backend. Nenhuma chave privada é exibida nesta área.</p></section></>
+}
+function AuditPanel(){
+  const [category,setCategory]=useState('AUTH');const [page,setPage]=useState(0);const [rev,setRev]=useState(0);const result=useResource<Page<Audit>>('/workspace/audit?category='+category+'&page='+page,rev);
+  return <><Heading kicker="SEGURANÇA / RASTREABILIDADE" title="Central de auditoria" description="Eventos reais registrados no servidor. Consulta restrita e sem edição."/><section className="panel">
+    <div className="ws-filter"><label>Categoria<select value={category} onChange={e=>{setCategory(e.target.value);setPage(0)}}><option value="AUTH">Autenticação</option><option value="ADMIN">Administração</option></select></label><button className="secondary" onClick={()=>setRev(v=>v+1)}>Atualizar</button></div><Status loading={result.loading} error={result.error} onRetry={()=>setRev(v=>v+1)}/>
+    {result.data&&<>{result.data.items.length===0?<p className="muted">Nenhum evento registrado nesta página.</p>:<div className="ws-table-wrap"><table className="ws-table"><thead><tr><th>Evento</th><th>Responsável / conta</th><th>Data e hora</th></tr></thead><tbody>{result.data.items.map(a=><tr key={a.id}><td>{eventLabel(a.action)}{a.subjectId&&category==='ADMIN'&&<small>Referência: {a.subjectId}</small>}</td><td>{a.actorName??'Não identificada'}</td><td>{format(a.occurredAt)}</td></tr>)}</tbody></table></div>}<Pager page={page} more={result.data.hasMore} setPage={setPage}/></>}
+  </section></>
+}
+function Profile({account,permissions,onAccount}:{account:Account;permissions:string[];onAccount:(a:Account)=>void}){
+  const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');
+  async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;setBusy(true);setError('');setNotice('');const data=new FormData(e.currentTarget);try{onAccount(await api<Account>('/workspace/profile',{displayName:data.get('displayName')}));setNotice('Perfil atualizado.')}catch(e){setError(message(e))}finally{setBusy(false)}}
+  return <><Heading kicker="IDENTIDADE / CONTA" title="Meu perfil" description="Gerencie seu nome e consulte as permissões atribuídas pelo servidor."/><div className="ws-two"><section className="panel"><div className="ws-profile"><span className="ws-avatar">{account.displayName.slice(0,2).toUpperCase()}</span><div><h3>{account.displayName}</h3><small>{account.role==='ADMIN'?'Administrador':'Colaborador'}</small></div></div><form className="ws-form" onSubmit={save}><label>Nome de exibição<input name="displayName" defaultValue={account.displayName} required maxLength={120}/></label><label>E-mail da conta<input value={account.email} readOnly/></label>{error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}<button className="primary" disabled={busy}>Salvar perfil</button></form></section><section className="panel"><h3>Permissões efetivas</h3><p className="muted">Definidas pelo backend conforme o perfil da conta.</p><div className="ws-permissions">{permissions.map(p=><div key={p}><Icon name="audit"/>{permissionLabels[p]??p}</div>)}</div></section></div></>
+}

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, ApiError, message, type Account, type AccountView, type Invitation, type Issued, type Page } from './api';
 import './access.css';
+import { Workspace } from './workspace/Workspace';
 
 const roleLabel=(role:Account['role'])=>role==='ADMIN'?'Administrador':'Colaborador';
 const date=(value:string)=>new Date(value).toLocaleString('pt-BR');
@@ -54,14 +55,8 @@ function App(){
     finally{setBusy(false)}
   }
   if(!ready)return <main className="center"><Brand/><p role="status">Verificando sessão…</p></main>;
-  if(account)return <div className="workspace">
-    <header className="top"><Brand/><div className="top-user"><span>{account.displayName}<small>{roleLabel(account.role)}</small></span><button className="secondary" onClick={logout} disabled={busy}>Sair</button></div></header>
-    <main className="content">
-      <p className="kicker">MOZART / AMBIENTE INTERNO</p><h1>Olá, {account.displayName}.</h1><p className="muted">Gerencie seu acesso ao ambiente da agência.</p>
-      {error&&<p className="error" role="alert">{error}</p>}
-      {account.role==='ADMIN'?<Admin account={account} onExpired={()=>{setAccount(null);setError('Sessão encerrada. Entre novamente.')}}/>:<section className="panel"><h2>Seu acesso está ativo</h2><p>Os módulos operacionais serão disponibilizados nas próximas etapas.</p></section>}
-    </main><footer>One World Software · MozArt</footer>
-  </div>;
+  if(account)return <Workspace account={account} busy={busy} error={error} onAccount={setAccount} onLogout={logout}
+    onExpired={()=>{setAccount(null);setError('Sessão encerrada. Entre novamente.')}} team={<Admin account={account} onExpired={()=>{setAccount(null);setError('Sessão encerrada. Entre novamente.')}}/>}/>;
   return <main className="login">
     <section className="brand-side"><Brand/><div className="intro"><p className="kicker">ESPAÇO INTERNO / MOZART</p><h1>Estratégia que se transforma em <em>resultado.</em></h1><p>O ambiente de trabalho da nossa agência.</p></div><span className="side-foot">DESENVOLVIDO POR ONE WORLD SOFTWARE</span></section>
     <section className="login-side"><div className="login-card"><p className="kicker">ACESSO RESTRITO</p><h2>{forgot?'Recupere seu acesso':reset?'Defina uma nova senha':accept?'Ative seu acesso':'Bem-vindo à MozArt.'}</h2><p className="muted">{forgot?'Informe o e-mail da sua conta.':reset?'Use o código recebido por e-mail.':accept?'Use o código recebido de um administrador.':'Entre com as credenciais da sua conta.'}</p>

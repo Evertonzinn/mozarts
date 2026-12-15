@@ -1,14 +1,12 @@
 package br.com.mozarts.identity;
 
 import java.io.IOException;
-import java.util.List;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -37,9 +35,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
         if (!path.equals("/api/actuator/health") && !path.equals("/api/v1/status")) {
             identity.resolve(token(request)).ifPresent(account -> {
                 var auth=UsernamePasswordAuthenticationToken.authenticated(account,null,
-                    account.role().equals("ADMIN")
-                        ? List.of(new SimpleGrantedAuthority("ROLE_ADMIN"), new SimpleGrantedAuthority("iam:read"), new SimpleGrantedAuthority("iam:manage"))
-                        : List.of(new SimpleGrantedAuthority("ROLE_STAFF")));
+                    ModulePermissions.authorities(account.role()));
                 var context=SecurityContextHolder.createEmptyContext();
                 context.setAuthentication(auth);
                 SecurityContextHolder.setContext(context);
